@@ -8,17 +8,17 @@ Source of truth for requirements: `Quiz Practice App — User Stories.docx` (sto
 |---|---|
 | Runtime | .NET 10 (LTS), ASP.NET Core |
 | UI | Razor Pages + htmx + Alpine.js, Tailwind CSS via the standalone CLI (no Node toolchain). htmx and Alpine are vendored in `wwwroot/lib` |
-| Data | PostgreSQL 17 (Neon in dev, D-15), EF Core 10 (Npgsql), code-first migrations. Use JSONB for JSON columns (`payload`, `rules_snapshot`, `option_order`, `changes`) |
+| Data | SQLite through EF Core 10's SQLite provider, code-first migrations (D-146): a local file in development and tests, **Cloudflare D1** in production through the Worker's gateway (`Persistence/D1`, D-148). JSON columns (`payload`, `rules_snapshot`, `option_order`, `changes`) are TEXT; query them with `json_extract`. D1 migrations are generated from the EF ones (`tools/d1-migrations.sh`, D-149) |
 | Auth | ASP.NET Core Identity (`User` : `IdentityUser<Guid>`), Google login. Roles: `Learner`, `Teacher`, `Admin` |
-| Jobs | Hangfire with PostgreSQL storage. Dashboard at `/admin/jobs` (Admin only) |
+| Jobs | In-process `JobRunner` with UTC cron schedules (D-147). Production: the Worker's cron calls `POST /internal/jobs/tick` every 5 minutes; development: a clock in the app |
 | Payments | DOKU behind `IPaymentGateway` (D-10); Xendit added later for international payments through the same interface. `FakePaymentGateway` for dev and tests |
 | Email | `IEmailSender` → Brevo or SES in production; `.eml` files in `.dev-mail/` during development unless an SMTP host is set (D-15, D-101) |
 | i18n | `.resx` localization. `id-ID` is the default culture, `en` is optional. Money is formatted as `Rp49.000` |
 | Import | ClosedXML (xlsx) + CsvHelper |
-| Tests | xUnit, WebApplicationFactory, a per-run test database on the hosted Postgres (CI: service container), Playwright for .NET (360×640 viewport) |
-| Hosting | Hetzner VPS (Singapore) running the Docker image behind Caddy, Neon Postgres (Singapore), Cloudflare in front. CI and image builds on GitHub Actions (D-16) |
+| Tests | xUnit, WebApplicationFactory, a per-run SQLite file (and, in CI, the integration tests again on a local D1: `tools/d1-test.sh`), Playwright for .NET (360×640 viewport) |
+| Hosting | Cloudflare Workers Paid (D-145, D-150): a Worker (`cloudflare/`) runs the app's Docker image as a Cloudflare Container and gives it D1 (database), KV (distributed cache) and R2 (data-protection keys) through gateways (D-151). Deploys from GitHub Actions or `wrangler deploy` (`docs/deployment.md`) |
 
-All libraries are open source. Hangfire core is LGPL-3.0, which is fine as a NuGet reference. Do not add commercial libraries (for example Duende IdentityServer or Telerik) without a decision record.
+All libraries are open source. Do not add commercial libraries (for example Duende IdentityServer or Telerik) without a decision record.
 
 ## Solution layout
 
@@ -27,20 +27,23 @@ Akusiap.slnx
 src/
   Akusiap.Domain/          entities, enums, pure domain services (EntitlementPolicy, Scoring, SkdScoring, Sm2Scheduler, RefundPolicy, AllowancePolicy)
   Akusiap.Application/     use cases grouped by feature folder; interfaces (IAppDbContext, IPaymentGateway, IEmailSender, IClock)
-  Akusiap.Infrastructure/  AppDbContext, EF configurations, migrations, DOKU client, email, Hangfire jobs, importers
+  Akusiap.Infrastructure/  AppDbContext, EF configurations, migrations, D1 provider (Persistence/D1), KV cache and R2 key store (Cloudflare/), DOKU client, email, jobs, importers
   Akusiap.Web/             Razor Pages (Areas: Admin, Account, Learn), htmx partials, Alpine components, webhook endpoints
 tests/
   Akusiap.UnitTests/         domain and application tests (no DB)
   Akusiap.IntegrationTests/  per-run test database + WebApplicationFactory
   Akusiap.E2E/               Playwright, mobile viewport (360×640)
-  Akusiap.TestSupport/       shared test code: TestDatabase, PostgresFixture, AppFactory, TestClock, FakeEmailSender, TestData (D-29)
+  Akusiap.TestSupport/       shared test code: TestDatabase, DatabaseFixture, AppFactory, TestClock, FakeEmailSender, TestData (D-29)
+cloudflare/                  Worker, AppContainer Durable Object, D1/KV/R2 gateways, wrangler.jsonc, D1 migrations, gateway test Worker
+Dockerfile                   the app image the container runs
 ```
 
 Rules:
 - Domain references nothing. Application references Domain. Infrastructure references Application. Web references Application and Infrastructure (Infrastructure only for composition).
 - Use one feature folder per area, for example `Application/Sessions/StartAttempt.cs` with a request record, a handler and a validator. Do not add MediatR; handlers are plain classes registered in DI.
 - Read time through `IClock` only, never `DateTime.UtcNow`, so tests can control expiry.
-- Store all datetimes in UTC (`timestamptz`) and convert to `Asia/Jakarta` for display.
+- Store all datetimes in UTC (SQLite text, read back as UTC; D-146) and convert to `Asia/Jakarta` for display.
+- Let the app make every `long` id (`AppIdGenerator`) and give no column a database default: a save reaches D1 as one batch and can't read anything back (D-146, D-148). `D1SafeModelTests` checks this.
 - Store money as `long` Rupiah (column suffix `Idr`), tax-inclusive. Never use `decimal` for prices.
 - Get every access decision from `EntitlementPolicy` (below). Pages and handlers never check purchases directly.
 

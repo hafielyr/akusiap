@@ -13,7 +13,7 @@ namespace Akusiap.IntegrationTests.Accounts;
 
 /// <summary>AC-02: the confirmation email on registration, confirming, resending, and the forgot/reset password flow.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class EmailFlowTests(PostgresFixture database)
+public sealed partial class EmailFlowTests(DatabaseFixture database)
 {
     private const string Password = "kopi-susu-2026";
 

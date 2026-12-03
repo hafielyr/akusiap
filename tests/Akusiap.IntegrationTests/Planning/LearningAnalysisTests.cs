@@ -13,7 +13,7 @@ namespace Akusiap.IntegrationTests.Planning;
 
 /// <summary>ANL-01, ANL-02 (D-136, D-137): the analysis page and the plan on the goal page, from real attempts.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class LearningAnalysisTests(PostgresFixture database)
+public sealed partial class LearningAnalysisTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Topics_come_weakest_first_and_the_plan_reviews_cards_practises_the_weak_topic_and_simulates()

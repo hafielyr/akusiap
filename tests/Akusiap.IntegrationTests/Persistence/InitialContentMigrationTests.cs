@@ -87,7 +87,7 @@ public sealed class InitialContentMigrationTests : IAsyncLifetime
         await using var db = _database.CreateContext();
 
         Assert.Empty(await db.Database.GetPendingMigrationsAsync());
-        Assert.Contains(await db.Database.GetAppliedMigrationsAsync(), m => m.EndsWith("_F03_InitialContent", StringComparison.Ordinal));
+        Assert.Contains(await db.Database.GetAppliedMigrationsAsync(), m => m.EndsWith("_CF01_SqliteInitial", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -204,18 +204,18 @@ public sealed class InitialContentMigrationTests : IAsyncLifetime
             ("INSERT INTO subjects (name) VALUES ('CPNS')", "ix_subjects_name"),
             (
                 "INSERT INTO users (id, email, email_confirmed, display_name, preferred_language, is_active, created_at, " +
-                "phone_number_confirmed, two_factor_enabled, lockout_enabled, access_failed_count) " +
-                "VALUES (gen_random_uuid(), 'BUDI@example.com', false, 'Budi 2', 'id', true, now(), false, false, false, 0)",
+                "phone_number_confirmed, two_factor_enabled, lockout_enabled, access_failed_count, hide_on_leaderboard, plan_reminder_emails) " +
+                "VALUES (gen_random_uuid(), 'BUDI@example.com', false, 'Budi 2', 'id', true, now(), false, false, false, 0, false, true)",
                 "ux_users_email"
             ),
             (
-                "INSERT INTO rule_presets (name, hints_enabled, shuffle_questions, shuffle_options, show_answers, is_default) " +
-                "VALUES ('Lain', false, false, false, 'Never', true)",
+                "INSERT INTO rule_presets (name, hints_enabled, shuffle_questions, shuffle_options, show_answers, is_default, cat_mode) " +
+                "VALUES ('Lain', false, false, false, 'Never', true, false)",
                 "ux_rule_presets_one_system_default"
             ),
             (
-                "INSERT INTO subscriptions (user_id, plan_id, plan_price_id, status, renewal_mode, created_at) " +
-                "SELECT user_id, plan_id, plan_price_id, 'AwaitingPayment', 'Manual', now() FROM subscriptions",
+                "INSERT INTO subscriptions (user_id, plan_id, plan_price_id, status, renewal_mode, created_at, extra_devices) " +
+                "SELECT user_id, plan_id, plan_price_id, 'AwaitingPayment', 'Manual', now(), 0 FROM subscriptions",
                 "ux_subscriptions_one_per_plan"
             ),
             (

@@ -13,7 +13,7 @@ namespace Akusiap.IntegrationTests.Planning;
 
 /// <summary>PLN-02 (D-119, D-121): today's plan per goal on the Today page and the plan session it starts.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class StudyPlanTests(PostgresFixture database)
+public sealed class StudyPlanTests(DatabaseFixture database)
 {
     private const string TodayUrl = "/learn/hari-ini";
 

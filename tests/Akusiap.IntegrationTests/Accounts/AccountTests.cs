@@ -12,7 +12,7 @@ namespace Akusiap.IntegrationTests.Accounts;
 
 /// <summary>AC-01: register, sign in and sign out with email.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class AccountTests(PostgresFixture database)
+public sealed class AccountTests(DatabaseFixture database)
 {
     private const string Password = "kopi-susu-2026";
     private const string AuthCookie = ".AspNetCore.Identity.Application";

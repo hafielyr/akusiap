@@ -11,7 +11,7 @@ namespace Akusiap.IntegrationTests.Gamification;
 
 /// <summary>GAM-01: the learning journey shows level, streak, totals and badges from what the learner did.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class JourneyTests(PostgresFixture database)
+public sealed class JourneyTests(DatabaseFixture database)
 {
     [Fact]
     public async Task The_journey_counts_activity_streaks_and_awards_milestones_once()

@@ -11,7 +11,7 @@ namespace Akusiap.IntegrationTests.Admin;
 
 /// <summary>ADM-T4: add, remove, reorder and trial-toggle exam questions through the htmx handlers, with counters.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class ExamQuestionPickerTests(PostgresFixture database)
+public sealed class ExamQuestionPickerTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Adding_a_question_returns_only_the_refreshed_panel_with_updated_counters()

@@ -26,9 +26,8 @@ public sealed class PromoCodeConfiguration : IEntityTypeConfiguration<PromoCode>
             t.HasCheckConstraint("ck_promo_codes_discount_amount_idr", "discount_amount_idr > 0");
             t.HasCheckConstraint("ck_promo_codes_max_uses", "max_uses > 0");
             t.HasCheckConstraint("ck_promo_codes_used_count", "used_count >= 0");
-            t.HasCheckConstraint("ck_promo_codes_one_discount", "num_nonnulls(discount_percent, discount_amount_idr) = 1");
+            t.HasCheckConstraint("ck_promo_codes_one_discount", "(discount_percent IS NOT NULL) + (discount_amount_idr IS NOT NULL) = 1");
         });
-        builder.Property(p => p.DiscountPercent).HasPrecision(5, 2);
         // ux_promo_codes_code ON (upper(code)) is created in the migration (expression index).
     }
 }
@@ -45,7 +44,7 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
             t.HasCheckConstraint("ck_payments_gateway_fee_idr", "gateway_fee_idr >= 0");
             t.HasCheckConstraint("ck_payments_retry_count", "retry_count >= 0");
             t.HasCheckConstraint("ck_payments_gateway", $"gateway = '{PaymentGateways.Doku}'");
-            t.HasCheckConstraint("ck_payments_one_item", "num_nonnulls(subscription_id, exam_purchase_id) = 1");
+            t.HasCheckConstraint("ck_payments_one_item", "(subscription_id IS NOT NULL) + (exam_purchase_id IS NOT NULL) = 1");
             t.HasCheckConstraint(
                 "ck_payments_paid_at",
                 $"status NOT IN ('{PaymentStatus.Paid}', '{PaymentStatus.Refunded}') OR paid_at IS NOT NULL");
@@ -116,7 +115,6 @@ public sealed class PaymentWebhookEventConfiguration : IEntityTypeConfiguration<
     public void Configure(EntityTypeBuilder<PaymentWebhookEvent> builder)
     {
         builder.ToTable(t => t.HasCheckConstraint("ck_payment_webhook_events_gateway", $"gateway = '{PaymentGateways.Doku}'"));
-        builder.Property(e => e.Payload).HasColumnType("jsonb");
         // BR-26: each gateway event is processed once.
         builder.HasIndex(e => new { e.Gateway, e.GatewayEventId }).IsUnique();
         builder.HasOne(e => e.Payment).WithMany().HasForeignKey(e => e.PaymentId).OnDelete(DeleteBehavior.NoAction);

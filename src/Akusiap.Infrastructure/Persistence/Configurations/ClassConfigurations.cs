@@ -48,10 +48,9 @@ public sealed class UserBadgeConfiguration : IEntityTypeConfiguration<UserBadge>
     {
         builder.HasOne(b => b.User).WithMany().HasForeignKey(b => b.UserId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne(b => b.Exam).WithMany().HasForeignKey(b => b.ExamId).OnDelete(DeleteBehavior.NoAction);
-        builder.HasIndex(b => new { b.UserId, b.Code, b.ExamId, b.WeekStart }, "ux_user_badges_once")
-            .HasDatabaseName("ux_user_badges_once")
-            .IsUnique()
-            .AreNullsDistinct(false);
+        // Once per user, badge, exam and week, where a missing exam or week counts as one value. SQLite treats NULLs in a
+        // unique index as different, so the migration adds ux_user_badges_once on coalesced columns (CF-01, D-146).
+        builder.HasIndex(b => new { b.UserId, b.Code, b.ExamId, b.WeekStart }, "ix_user_badges_lookup");
     }
 }
 

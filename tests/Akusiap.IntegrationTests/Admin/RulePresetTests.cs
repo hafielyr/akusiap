@@ -11,7 +11,7 @@ namespace Akusiap.IntegrationTests.Admin;
 
 /// <summary>ADM-T5: system rule presets, exactly one default, and delete rules.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class RulePresetTests(PostgresFixture database)
+public sealed class RulePresetTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Admin_creates_a_preset_with_every_setting()

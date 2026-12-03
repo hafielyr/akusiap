@@ -52,12 +52,12 @@ public sealed class SessionsMigrationTests : IAsyncLifetime
         ],
     };
 
-    // numeric(p,s) columns in schema.sql.
-    private static readonly string[] NumericPrecisions =
+    // numeric(p,s) columns in schema.sql; SQLite stores them as REAL (CF-01, D-146).
+    private static readonly string[] NumericColumns =
     [
-        "attempts.score_percent 5,2", "review_cards.interval_days 8,2", "review_cards.ease_factor 4,2",
-        "review_logs.interval_before_days 8,2", "review_logs.interval_after_days 8,2",
-        "promo_codes.discount_percent 5,2", // PAY-01
+        "attempts.score_percent", "review_cards.interval_days", "review_cards.ease_factor",
+        "review_logs.interval_before_days", "review_logs.interval_after_days",
+        "promo_codes.discount_percent", // PAY-01
     ];
 
     private TestDatabase _database = null!;
@@ -78,16 +78,18 @@ public sealed class SessionsMigrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Numeric_columns_keep_the_schema_precision()
+    public async Task Numeric_columns_are_stored_as_real_numbers()
     {
         await using var db = _database.CreateContext();
-        var precisions = await db.Database
-            .SqlQueryRaw<string>(
-                "SELECT table_name || '.' || column_name || ' ' || numeric_precision || ',' || numeric_scale AS \"Value\" " +
-                "FROM information_schema.columns WHERE table_schema = 'public' AND data_type = 'numeric'")
-            .ToListAsync();
+        var real = new List<string>();
+        foreach (var table in new[] { "attempts", "review_cards", "review_logs", "promo_codes" })
+        {
+            real.AddRange(await db.Database
+                .SqlQueryRaw<string>("SELECT {0} || '.' || name AS \"Value\" FROM pragma_table_info({0}) WHERE type = 'REAL'", table)
+                .ToListAsync());
+        }
 
-        Assert.Equivalent(NumericPrecisions, precisions);
+        Assert.Equivalent(NumericColumns, real);
     }
 
     [Fact]
@@ -184,13 +186,13 @@ public sealed class SessionsMigrationTests : IAsyncLifetime
             ("UPDATE attempts SET mode = 'Exam'", "ck_attempts_mode"),
             ("UPDATE attempt_items SET time_spent_seconds = -1", "ck_attempt_items_time_spent_seconds"),
             (
-                "INSERT INTO attempt_items (attempt_id, question_id, position, is_answered, is_correct, is_flagged, hint_used, time_spent_seconds) " +
-                $"SELECT attempt_id, {seed.OtherQuestionId}, position, false, false, false, false, 0 FROM attempt_items",
+                "INSERT INTO attempt_items (attempt_id, question_id, position, is_answered, is_correct, is_flagged, was_flagged, hint_used, time_spent_seconds) " +
+                $"SELECT attempt_id, {seed.OtherQuestionId}, position, false, false, false, false, false, 0 FROM attempt_items",
                 "ix_attempt_items_attempt_id_position"
             ),
             (
-                "INSERT INTO attempt_items (attempt_id, question_id, position, is_answered, is_correct, is_flagged, hint_used, time_spent_seconds) " +
-                "SELECT attempt_id, question_id, position + 1, false, false, false, false, 0 FROM attempt_items",
+                "INSERT INTO attempt_items (attempt_id, question_id, position, is_answered, is_correct, is_flagged, was_flagged, hint_used, time_spent_seconds) " +
+                "SELECT attempt_id, question_id, position + 1, false, false, false, false, false, 0 FROM attempt_items",
                 "ix_attempt_items_attempt_id_question_id"
             ),
             (

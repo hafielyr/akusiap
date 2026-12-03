@@ -68,7 +68,6 @@ public sealed class ExamConfiguration : IEntityTypeConfiguration<Exam>
             t.HasCheckConstraint("ck_exams_shared_has_token", "NOT is_shared OR share_token IS NOT NULL");
         });
         builder.HasIndex(e => e.ShareToken).IsUnique();
-        builder.Property(e => e.ScoringScheme).HasDefaultValue(ScoringScheme.Standard).HasSentinel(ScoringScheme.Standard);
         builder.HasIndex(e => new { e.Status, e.SubjectId }, "ix_exams_catalog")
             .HasDatabaseName("ix_exams_catalog").HasFilter("owner_kind = 'App'");
         builder.HasOne(e => e.OwnerUser).WithMany().HasForeignKey(e => e.OwnerUserId).OnDelete(DeleteBehavior.NoAction);

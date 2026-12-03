@@ -41,7 +41,7 @@ public class Notification
     /// <summary>"id" (default) or "en".</summary>
     public string Language { get; set; } = Languages.Indonesian;
 
-    /// <summary>JSON (jsonb) with the template values.</summary>
+    /// <summary>JSON text with the template values.</summary>
     public string Payload { get; set; } = "{}";
 
     public NotificationStatus Status { get; set; } = NotificationStatus.Queued;

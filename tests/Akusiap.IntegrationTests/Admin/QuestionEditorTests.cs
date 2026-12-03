@@ -12,7 +12,7 @@ namespace Akusiap.IntegrationTests.Admin;
 
 /// <summary>ADM-T2: question list, create and edit, validation messages and retiring.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class QuestionEditorTests(PostgresFixture database)
+public sealed class QuestionEditorTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Admin_creates_a_question_with_every_field()

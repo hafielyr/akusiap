@@ -14,7 +14,7 @@ namespace Akusiap.IntegrationTests.Sharing;
 
 /// <summary>SHR-02: anyone with the link reports a shared exam; an admin takes it down (link "tidak tersedia", no start) and restores it.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class SharedExamTakedownTests(PostgresFixture database)
+public sealed class SharedExamTakedownTests(DatabaseFixture database)
 {
     [Fact]
     public async Task A_taken_down_exam_shows_unavailable_and_cannot_start()

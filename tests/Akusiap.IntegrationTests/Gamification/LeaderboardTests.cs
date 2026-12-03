@@ -15,7 +15,7 @@ namespace Akusiap.IntegrationTests.Gamification;
 
 /// <summary>GAM-01: public exam leaderboards count each person's first finished Simulation, by score then time.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class LeaderboardTests(PostgresFixture database)
+public sealed partial class LeaderboardTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Only_the_first_simulation_counts_and_ties_go_to_the_faster_time()

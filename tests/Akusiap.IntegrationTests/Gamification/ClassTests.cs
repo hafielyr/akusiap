@@ -15,7 +15,7 @@ namespace Akusiap.IntegrationTests.Gamification;
 
 /// <summary>GAM-01 (T-09 to T-14): a teacher's class from creation to results, and removing a student.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class ClassTests(PostgresFixture database)
+public sealed class ClassTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Teacher_creates_assigns_and_sees_results_and_the_class_leaderboard()

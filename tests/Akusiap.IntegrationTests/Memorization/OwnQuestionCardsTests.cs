@@ -12,7 +12,7 @@ namespace Akusiap.IntegrationTests.Memorization;
 
 /// <summary>SRS-01: the learner's own questions get cards and show up in "Kartu saya" next to app questions.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class OwnQuestionCardsTests(PostgresFixture database)
+public sealed class OwnQuestionCardsTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Own_questions_appear_in_sets_alongside_app_questions()

@@ -11,7 +11,7 @@ namespace Akusiap.IntegrationTests.Admin;
 
 /// <summary>ADM-T6: publish validation, publish, unpublish and what that means for access.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class PublishExamTests(PostgresFixture database)
+public sealed class PublishExamTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Publishing_an_invalid_exam_lists_every_problem()

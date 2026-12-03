@@ -1,3 +1,4 @@
+using System.Data.Common;
 using Akusiap.Application.Abstractions;
 using Akusiap.Domain.Access;
 using Akusiap.Domain.Auditing;
@@ -89,14 +90,35 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         RefuseDeletingPayments();
-        return base.SaveChanges(acceptAllChangesOnSuccess);
+        try
+        {
+            return base.SaveChanges(acceptAllChangesOnSuccess);
+        }
+        catch (DbException exception)
+        {
+            throw CommitFailed(exception);
+        }
     }
 
-    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         RefuseDeletingPayments();
-        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        try
+        {
+            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbException exception)
+        {
+            throw CommitFailed(exception);
+        }
     }
+
+    /// <summary>
+    /// On D1 a save's writes reach the database together at commit (CF-02), so a unique or foreign key violation surfaces
+    /// there, outside EF Core's own wrapping. Callers catch <see cref="DbUpdateException"/> either way.
+    /// </summary>
+    private DbUpdateException CommitFailed(DbException exception) =>
+        new(exception.Message, exception, [.. ChangeTracker.Entries().Where(e => e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted)]);
 
     /// <summary>Payments are financial records and are never deleted (PAY-10).</summary>
     private void RefuseDeletingPayments()
@@ -120,6 +142,21 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
         builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         AddEnumCheckConstraints(builder);
+        UseAppGeneratedIds(builder);
+    }
+
+    /// <summary>Every single-column <c>long</c> key gets its id from <see cref="AppIdGenerator"/> (CF-01, D-146).</summary>
+    private static void UseAppGeneratedIds(ModelBuilder builder)
+    {
+        var keys = builder.Model.GetEntityTypes()
+            .Select(t => t.FindPrimaryKey())
+            .Where(k => k is { Properties.Count: 1 } && k.Properties[0].ClrType == typeof(long))
+            .Select(k => k!.Properties[0])
+            .ToList();
+        foreach (var key in keys)
+        {
+            builder.Entity(key.DeclaringType.ClrType).Property(key.Name).ValueGeneratedOnAdd().HasValueGenerator<AppIdGenerator>();
+        }
     }
 
     /// <summary>Adds <c>CHECK (column IN (...))</c> for every enum column so the database rejects unknown names.</summary>
@@ -151,6 +188,13 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         ArgumentNullException.ThrowIfNull(configurationBuilder);
+
+        // Times are UTC; SQLite keeps them as text, so mark them UTC again when read (CF-01).
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+
+        // SQLite has no decimal type, and D1 can't run EF's decimal comparison functions; these values (percentages,
+        // spaced-repetition intervals and ease) are stored as REAL (CF-01, D-146).
+        configurationBuilder.Properties<decimal>().HaveConversion<double>();
 
         // Every domain enum is stored as its name (architecture.md).
         var enumTypes = typeof(User).Assembly.GetTypes().Where(t => t.IsEnum && t.IsPublic);

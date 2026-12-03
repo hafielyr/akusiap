@@ -12,7 +12,7 @@ namespace Akusiap.IntegrationTests.Payments;
 
 /// <summary>PAY-07: a paid payment sends one Indonesian receipt and records the notification.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class ReceiptTests(PostgresFixture database)
+public sealed class ReceiptTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Paying_with_the_fake_gateway_sends_one_receipt_and_records_it()

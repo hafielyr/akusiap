@@ -13,7 +13,7 @@ namespace Akusiap.IntegrationTests.Memorization;
 
 /// <summary>MEM-01: finishing an attempt turns each wrong question into a review card due now, once per user and question.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class WrongAnswerCardsTests(PostgresFixture database)
+public sealed class WrongAnswerCardsTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Wrong_answers_upsert_learning_cards_and_correct_answers_do_not()

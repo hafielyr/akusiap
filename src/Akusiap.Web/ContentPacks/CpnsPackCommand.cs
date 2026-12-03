@@ -8,7 +8,8 @@ namespace Akusiap.Web.ContentPacks;
 /// <summary>
 /// The <c>load-cpns-pack &lt;folder&gt;</c> command (CPNS-06): applies migrations, loads every import file in the folder
 /// (<c>*.xlsx</c> and <c>*.csv</c>, except <c>cpns-semua.xlsx</c>, which is for browsing) in name order with
-/// <see cref="CpnsPack"/>, prints the report and exits. It uses the app's own connection string.
+/// <see cref="CpnsPack"/>, prints the report and exits. It uses the app's own connection string. On D1 it never migrates
+/// (wrangler applies cloudflare/migrations) and stops if the schema is behind.
 /// </summary>
 public static class CpnsPackCommand
 {
@@ -40,7 +41,22 @@ public static class CpnsPackCommand
         }
 
         using var scope = services.CreateScope();
-        await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync().ConfigureAwait(false);
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        if (db.IsD1())
+        {
+            // D1's schema is applied with wrangler (cloudflare/migrations, CF-02); only check that it is current.
+            var pending = (await db.Database.GetPendingMigrationsAsync().ConfigureAwait(false)).ToList();
+            if (pending.Count > 0)
+            {
+                await Console.Error.WriteLineAsync(
+                    $"D1 is missing migrations ({string.Join(", ", pending)}). Run: cd cloudflare && npx wrangler d1 migrations apply DB --remote").ConfigureAwait(false);
+                return 1;
+            }
+        }
+        else
+        {
+            await db.Database.MigrateAsync().ConfigureAwait(false);
+        }
 
         var streams = paths.Select(p => new PackFile(Path.GetFileName(p), File.OpenRead(p))).ToList();
         try

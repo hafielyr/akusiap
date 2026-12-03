@@ -35,7 +35,7 @@ public class Attempt
 
     public AttemptStatus Status { get; set; } = AttemptStatus.InProgress;
 
-    /// <summary>JSON (jsonb): the rules in force when the attempt started (D-09).</summary>
+    /// <summary>JSON text: the rules in force when the attempt started (D-09).</summary>
     public string RulesSnapshot { get; set; } = "{}";
 
     public DateTime StartedAt { get; set; }

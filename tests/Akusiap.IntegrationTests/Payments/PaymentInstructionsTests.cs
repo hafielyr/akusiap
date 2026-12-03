@@ -14,7 +14,7 @@ namespace Akusiap.IntegrationTests.Payments;
 
 /// <summary>PAY-05: payment instructions, the status poll and the pending list.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class PaymentInstructionsTests(PostgresFixture database)
+public sealed class PaymentInstructionsTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Qris_shows_a_qr_and_countdown_and_the_poll_refreshes_once_paid()

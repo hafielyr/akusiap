@@ -13,7 +13,7 @@ namespace Akusiap.IntegrationTests.Own;
 
 /// <summary>OWN-06: a private CustomMix set of own questions plus questions from exams with full access only.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class MixedPracticeTests(PostgresFixture database)
+public sealed class MixedPracticeTests(DatabaseFixture database)
 {
     [Fact]
     public async Task App_questions_without_full_access_are_excluded_and_the_set_has_no_exam()

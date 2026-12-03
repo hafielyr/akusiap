@@ -50,12 +50,16 @@ WIP limit: In Progress ≤ 3 cards (parallel agents), one card per agent.
 - [PAY-13] Subscription prices and the device limit · M11 · deps: PAY-02, PAY-03, PAY-06, CAT-03 · (claude-opus-5.5, 2026-11-14)
 - [CPNS-07] CPNS package update with 10 tryout sets · M11 · deps: CPNS-04, CPNS-06 · (claude-opus-5.5, 2026-11-14)
 - [FIX-04] Latihan shows each answer in the CPNS package · M11 · deps: SES-05, CPNS-06 · (claude-opus-5.5, 2026-11-14)
+- [CF-01] SQLite database and jobs without Hangfire · M12 · deps: none · (claude-opus-5.5, 2026-12-04)
+- [CF-02] Cloudflare D1 through the Worker's gateway · M12 · deps: CF-01 · (claude-opus-5.5, 2026-12-04)
+- [CF-03] Worker, container and deploys · M12 · deps: CF-02 · (claude-opus-5.5, 2026-12-04) · The first real deploy is the owner's step (docs/deployment.md); loading the CPNS package into production D1 needs the owner's choice (docs/deployment.md, section 7).
 
 ## Blocked
 <!-- Add the reason and what is needed from the owner. -->
 - [AC-05] Legal pages · M1 · deps: F-06, AC-01 · (claude-opus-5.5, 2026-10-19) · Needs from the owner: the Terms of Service and Privacy Policy text (Indonesian and English), the business name and contact to show in them, and confirmation that the "proposed" refund policy in the stories doc is final. The stories doc has no Terms or Privacy text, and legal text must not be guessed.
 - [PAY-09] Refund requests · M3 · deps: PAY-06 · (claude-opus-5.5, 2026-10-19) · Needs from the owner: confirmation that the "proposed" refund policy in the stories doc is final (windows, the 20% usage rule, one first-payment refund per account, the review rules), ideally as part of the AC-05 legal text. Payment rules must not be guessed. PAY-04 (DOKU refunds) is also still blocked.
-- [OPS-02] Production deployment · M4 · deps: F-08, PAY-04 · (claude-opus-5.5, 2026-10-20) · PAY-04 (DOKU) is in review; needs from the owner: a Hetzner VPS (or similar) and domain, GitHub secrets for GHCR/SSH deploy, and production values for Neon, SMTP, Site:BaseUrl and optional Google OAuth.
+- [OPS-02] Production deployment · M4 · deps: F-08, PAY-04 · (claude-opus-5.5, 2026-10-20) · Superseded by CF-01 to CF-03 (D-145: Cloudflare instead of a VPS); close it when CF-03 is done.
+- [BRD-13] Rebrand to Pilar Pintar · M8 · deps: none · (claude-opus-5.5, 2026-12-04) · Needs from the owner: the exact spelling (PilarPintar, Pilar Pintar or Pilarpintar), the domain bought, the Instagram handle and support email, and whether the legal pages name a business.
 - [PAY-11] Manual transfer confirmed on WhatsApp · M3 · deps: PAY-04, PAY-10 · (claude-opus-5.5, 2026-10-23) · Needs from the owner: the bank, account number and account name to show, the WhatsApp number for confirmations, the transfer time limit, whether amounts get a unique code, and who may confirm. Payment rules must not be guessed.
 
 ## Done

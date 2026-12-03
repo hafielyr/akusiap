@@ -17,7 +17,7 @@ namespace Akusiap.IntegrationTests.Payments;
 
 /// <summary>PAY-01: the fake gateway takes a payment from Pending to Paid, and notifications are stored once.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class PaymentFlowTests(PostgresFixture database)
+public sealed class PaymentFlowTests(DatabaseFixture database)
 {
     [Fact]
     public async Task The_fake_gateway_completes_a_payment_end_to_end_on_the_dev_page()

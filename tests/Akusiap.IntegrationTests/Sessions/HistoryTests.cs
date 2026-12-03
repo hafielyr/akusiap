@@ -9,7 +9,7 @@ namespace Akusiap.IntegrationTests.Sessions;
 
 /// <summary>SES-10: the history lists only the user's own attempts, newest first, paged, with "Lanjutkan" for open ones.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class HistoryTests(PostgresFixture database)
+public sealed partial class HistoryTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Only_own_attempts_are_listed_and_open_ones_show_continue()

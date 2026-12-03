@@ -12,7 +12,7 @@ namespace Akusiap.IntegrationTests.Sessions;
 
 /// <summary>SES-07: the result page with the per-topic table and, for trials only, the buy/subscribe offer.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class ResultTests(PostgresFixture database)
+public sealed partial class ResultTests(DatabaseFixture database)
 {
     [Fact]
     public async Task The_topic_breakdown_adds_up_to_the_total_and_shows_pass_or_fail()

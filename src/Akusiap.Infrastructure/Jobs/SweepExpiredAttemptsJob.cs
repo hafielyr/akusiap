@@ -16,13 +16,14 @@ public sealed class SweepExpiredAttemptsJob(AppDbContext db, ExpireAttempts expi
 
     public async Task<int> RunAsync(CancellationToken cancellationToken)
     {
+        // SQLite/D1 (CF-01): times are stored as text, so both sides go through datetime() before comparing.
         var now = clock.UtcNow;
         var ids = await db.Database
             .SqlQuery<long>($"""
                 SELECT id AS "Value" FROM attempts
                 WHERE status = 'InProgress'
-                  AND jsonb_typeof(rules_snapshot -> 'timeLimitMinutes') = 'number'
-                  AND started_at + make_interval(mins => (rules_snapshot ->> 'timeLimitMinutes')::int) < {now}
+                  AND json_type(rules_snapshot, '$.timeLimitMinutes') IN ('integer', 'real')
+                  AND datetime(started_at, '+' || CAST(json_extract(rules_snapshot, '$.timeLimitMinutes') AS INTEGER) || ' minutes') < datetime({now})
                 ORDER BY id
                 LIMIT 500
                 """)

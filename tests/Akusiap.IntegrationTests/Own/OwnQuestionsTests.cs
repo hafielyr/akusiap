@@ -11,7 +11,7 @@ namespace Akusiap.IntegrationTests.Own;
 
 /// <summary>OWN-03: learners write their own questions within their allowance (Free plan: 50).</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class OwnQuestionsTests(PostgresFixture database)
+public sealed class OwnQuestionsTests(DatabaseFixture database)
 {
     [Fact]
     public async Task A_free_user_adds_questions_and_the_51st_is_rejected_with_an_upgrade_link()

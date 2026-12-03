@@ -13,7 +13,7 @@ namespace Akusiap.IntegrationTests.Sharing;
 
 /// <summary>SHR-01: the owner shares, stops and resets the link (behind Features:Sharing); only all-own exams can be shared.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class ShareExamTests(PostgresFixture database)
+public sealed class ShareExamTests(DatabaseFixture database)
 {
     [Fact]
     public async Task A_reset_link_invalidates_the_old_one()

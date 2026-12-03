@@ -12,7 +12,7 @@ namespace Akusiap.IntegrationTests.Sessions;
 
 /// <summary>SES-05: "Periksa" gives feedback and locks the answer; hints are recorded; Simulation gets neither.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class PracticeHelpTests(PostgresFixture database)
+public sealed partial class PracticeHelpTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Checking_shows_feedback_locks_the_answer_and_survives_a_reload()

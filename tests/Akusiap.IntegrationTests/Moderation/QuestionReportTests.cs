@@ -13,7 +13,7 @@ namespace Akusiap.IntegrationTests.Moderation;
 
 /// <summary>SES-11: "Laporkan soal" merges a user's repeat reports; the admin queue groups by question, newest first.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class QuestionReportTests(PostgresFixture database)
+public sealed partial class QuestionReportTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Duplicate_reports_from_the_same_user_on_the_same_question_are_merged()

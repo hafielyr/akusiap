@@ -96,6 +96,8 @@ public static class DependencyInjection
         services.AddScoped<GetAllowance>();
         services.AddScoped<OwnQuestions.OwnQuestions>();
         services.AddMemoryCache();
+        // In memory by default; Cloudflare KV in production (Infrastructure, CF-03).
+        services.AddDistributedMemoryCache();
         services.AddScoped<ImportQuestions>();
         services.AddScoped<ListExams>();
         services.AddScoped<GetExam>();

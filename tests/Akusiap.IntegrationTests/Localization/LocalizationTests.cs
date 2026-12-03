@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 namespace Akusiap.IntegrationTests.Localization;
 
 [Collection(UsesDatabase.Name)]
-public sealed class LocalizationTests(PostgresFixture database)
+public sealed class LocalizationTests(DatabaseFixture database)
 {
     private const string IndonesianHeading = "Belajar Cepat dan Efisien,";
     private const string EnglishHeading = "Learn quickly and efficiently,";

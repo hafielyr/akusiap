@@ -10,7 +10,6 @@ using Akusiap.Domain.Notifications;
 using Akusiap.Web.Identity;
 using Akusiap.Web.Localization;
 using Akusiap.Web.Options;
-using Hangfire;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
@@ -40,8 +39,6 @@ public sealed partial class StudyPlanReminderJob(
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    [AutomaticRetry(Attempts = 0)]
-    [DisableConcurrentExecution(timeoutInSeconds: 1800)]
     public async Task<int> RunAsync(CancellationToken cancellationToken)
     {
         var baseUrl = site.Value.BaseUrl.TrimEnd('/');

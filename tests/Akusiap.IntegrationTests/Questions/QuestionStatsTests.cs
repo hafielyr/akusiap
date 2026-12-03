@@ -13,7 +13,7 @@ namespace Akusiap.IntegrationTests.Questions;
 
 /// <summary>DIF-01 (D-140): finished sessions fill each question's right, wrong and marked counts, which set its label.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class QuestionStatsTests(PostgresFixture database)
+public sealed partial class QuestionStatsTests(DatabaseFixture database)
 {
     [Fact]
     public async Task A_finished_session_counts_right_wrong_and_marked_even_when_unmarked_later()

@@ -10,7 +10,7 @@ namespace Akusiap.IntegrationTests.Admin;
 
 /// <summary>ADM-T1: admin shell, subject and topic create/edit/list, and delete rules.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class SubjectsAndTopicsTests(PostgresFixture database)
+public sealed class SubjectsAndTopicsTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Admin_creates_a_subject_and_sees_it_in_the_list()

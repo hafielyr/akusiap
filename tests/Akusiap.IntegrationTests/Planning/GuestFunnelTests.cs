@@ -16,7 +16,7 @@ namespace Akusiap.IntegrationTests.Planning;
 /// carries the trial into the account with its wrong answers as review cards and lands on the analysis.
 /// </summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class GuestFunnelTests(PostgresFixture database)
+public sealed partial class GuestFunnelTests(DatabaseFixture database)
 {
     private const string Password = "test-sandi-2026";
 

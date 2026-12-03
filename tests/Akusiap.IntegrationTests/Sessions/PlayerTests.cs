@@ -13,7 +13,7 @@ namespace Akusiap.IntegrationTests.Sessions;
 
 /// <summary>SES-03: only the attempt's owner (or its guest browser) gets the player, which never carries the answers.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class PlayerTests(PostgresFixture database)
+public sealed partial class PlayerTests(DatabaseFixture database)
 {
     [Fact]
     public async Task The_owner_gets_the_questions_in_the_stored_order_without_the_answers()

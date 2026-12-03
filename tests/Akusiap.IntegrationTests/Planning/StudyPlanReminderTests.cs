@@ -16,7 +16,7 @@ namespace Akusiap.IntegrationTests.Planning;
 
 /// <summary>PLN-05 (D-126): the daily plan reminder email, at most once per Jakarta day, with a profile switch.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class StudyPlanReminderTests(PostgresFixture database)
+public sealed class StudyPlanReminderTests(DatabaseFixture database)
 {
     [Fact]
     public async Task One_email_a_day_lists_the_new_questions_cards_and_days_left()

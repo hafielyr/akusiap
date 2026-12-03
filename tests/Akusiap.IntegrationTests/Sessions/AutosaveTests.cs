@@ -12,7 +12,7 @@ namespace Akusiap.IntegrationTests.Sessions;
 
 /// <summary>SES-04: answers and flags are saved one by one, restored on reopening, and refused after the deadline.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class AutosaveTests(PostgresFixture database)
+public sealed partial class AutosaveTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Saves_are_idempotent_and_reopening_restores_answers_and_flags()

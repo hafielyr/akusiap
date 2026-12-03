@@ -14,7 +14,7 @@ namespace Akusiap.IntegrationTests.Questions;
 
 /// <summary>ADM-T7: the import page checks every row first and saves all rows or none.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class QuestionImportTests(PostgresFixture database)
+public sealed partial class QuestionImportTests(DatabaseFixture database)
 {
     private const string Page = "/admin/soal/impor";
 

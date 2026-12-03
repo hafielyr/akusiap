@@ -21,7 +21,7 @@ namespace Akusiap.IntegrationTests.Payments;
 /// the purchase; one signed with another key is stored but never applied.
 /// </summary>
 [Collection(UsesDatabase.Name)]
-public sealed class DokuWebhookTests(PostgresFixture database)
+public sealed class DokuWebhookTests(DatabaseFixture database)
 {
     private static readonly DokuOptions Doku = new() { ClientId = "BRN-0000-1234567890123", SecretKey = "SK-test-secret" };
 

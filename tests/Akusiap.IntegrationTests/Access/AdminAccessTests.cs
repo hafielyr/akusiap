@@ -16,7 +16,7 @@ namespace Akusiap.IntegrationTests.Access;
 /// every change leaves an audit row.
 /// </summary>
 [Collection(UsesDatabase.Name)]
-public sealed class AdminAccessTests(PostgresFixture database)
+public sealed class AdminAccessTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Granting_an_exam_gives_full_access_at_once_and_ending_it_falls_back_to_the_trial()

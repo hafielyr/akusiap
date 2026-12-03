@@ -10,7 +10,7 @@ namespace Akusiap.IntegrationTests.Accounts;
 
 /// <summary>AC-04: the profile page, the teacher switch and changing the password.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class ProfileTests(PostgresFixture database)
+public sealed class ProfileTests(DatabaseFixture database)
 {
     private const string TestPassword = "test-sandi-2026"; // CreateSignedInClientAsync's password
 

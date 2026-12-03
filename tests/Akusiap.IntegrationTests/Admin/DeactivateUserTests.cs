@@ -10,7 +10,7 @@ namespace Akusiap.IntegrationTests.Admin;
 
 /// <summary>USR-03: deactivating signs the user out on their next request and blocks sign-in; reactivating undoes it.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class DeactivateUserTests(PostgresFixture database)
+public sealed class DeactivateUserTests(DatabaseFixture database)
 {
     private const string Password = "test-sandi-2026"; // CreateSignedInClientAsync's password
 

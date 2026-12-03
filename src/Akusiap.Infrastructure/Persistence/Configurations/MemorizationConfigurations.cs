@@ -18,8 +18,6 @@ public sealed class ReviewCardConfiguration : IEntityTypeConfiguration<ReviewCar
             t.HasCheckConstraint("ck_review_cards_repetitions", "repetitions >= 0");
             t.HasCheckConstraint("ck_review_cards_lapses", "lapses >= 0");
         });
-        builder.Property(c => c.IntervalDays).HasPrecision(8, 2);
-        builder.Property(c => c.EaseFactor).HasPrecision(4, 2);
         builder.HasOne(c => c.User).WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne(c => c.Question).WithMany().HasForeignKey(c => c.QuestionId).OnDelete(DeleteBehavior.Cascade);
         builder.HasMany(c => c.Logs).WithOne(l => l.ReviewCard).HasForeignKey(l => l.ReviewCardId).OnDelete(DeleteBehavior.Cascade);
@@ -33,8 +31,6 @@ public sealed class ReviewLogConfiguration : IEntityTypeConfiguration<ReviewLog>
 {
     public void Configure(EntityTypeBuilder<ReviewLog> builder)
     {
-        builder.Property(l => l.IntervalBeforeDays).HasPrecision(8, 2);
-        builder.Property(l => l.IntervalAfterDays).HasPrecision(8, 2);
         builder.HasIndex(l => new { l.ReviewCardId, l.ReviewedAt }, "ix_review_logs_card")
             .HasDatabaseName("ix_review_logs_card")
             .IsDescending(false, true);
@@ -45,7 +41,7 @@ public sealed class ContentReportConfiguration : IEntityTypeConfiguration<Conten
 {
     public void Configure(EntityTypeBuilder<ContentReport> builder)
     {
-        builder.ToTable(t => t.HasCheckConstraint("ck_content_reports_target", "num_nonnulls(question_id, exam_id) >= 1"));
+        builder.ToTable(t => t.HasCheckConstraint("ck_content_reports_target", "(question_id IS NOT NULL) + (exam_id IS NOT NULL) >= 1"));
         builder.HasOne(r => r.ReporterUser).WithMany().HasForeignKey(r => r.ReporterUserId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne(r => r.ResolvedByUser).WithMany().HasForeignKey(r => r.ResolvedByUserId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne(r => r.Question).WithMany().HasForeignKey(r => r.QuestionId).OnDelete(DeleteBehavior.NoAction);
@@ -63,7 +59,6 @@ public sealed class NotificationConfiguration : IEntityTypeConfiguration<Notific
     {
         builder.ToTable(t => t.HasCheckConstraint(
             "ck_notifications_language", $"language IN ('{Languages.Indonesian}', '{Languages.English}')"));
-        builder.Property(n => n.Payload).HasColumnType("jsonb");
         builder.HasOne(n => n.User).WithMany().HasForeignKey(n => n.UserId).OnDelete(DeleteBehavior.NoAction);
         builder.HasIndex(n => new { n.UserId, n.ScheduledAt }, "ix_notifications_user")
             .HasDatabaseName("ix_notifications_user")

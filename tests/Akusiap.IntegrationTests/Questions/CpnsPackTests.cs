@@ -18,7 +18,7 @@ namespace Akusiap.IntegrationTests.Questions;
 /// page link.
 /// </summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class CpnsPackTests(PostgresFixture database)
+public sealed partial class CpnsPackTests(DatabaseFixture database)
 {
     private const string Header = "type,text,option_a,option_b,option_c,option_d,option_e,correct,explanation,topic,origin";
 

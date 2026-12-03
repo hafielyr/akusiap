@@ -14,7 +14,7 @@ public sealed class MobileSite : IAsyncLifetime, IAsyncDisposable
     public const int Width = 360;
     public const int Height = 640;
 
-    private readonly PostgresFixture _database = new();
+    private readonly DatabaseFixture _database = new();
     private AppFactory? _app;
     private IPlaywright? _playwright;
     private IBrowser? _browser;

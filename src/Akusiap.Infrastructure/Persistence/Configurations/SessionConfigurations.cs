@@ -25,8 +25,6 @@ public sealed class AttemptConfiguration : IEntityTypeConfiguration<Attempt>
             t.HasCheckConstraint(
                 "ck_attempts_submitted_at", $"status <> '{AttemptStatus.Submitted}' OR submitted_at IS NOT NULL");
         });
-        builder.Property(a => a.RulesSnapshot).HasColumnType("jsonb");
-        builder.Property(a => a.ScorePercent).HasPrecision(5, 2);
         builder.HasOne(a => a.User).WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne(a => a.Exam).WithMany().HasForeignKey(a => a.ExamId).OnDelete(DeleteBehavior.NoAction);
         builder.HasMany(a => a.Items).WithOne(i => i.Attempt).HasForeignKey(i => i.AttemptId).OnDelete(DeleteBehavior.Cascade);
@@ -48,7 +46,6 @@ public sealed class AttemptItemConfiguration : IEntityTypeConfiguration<AttemptI
     public void Configure(EntityTypeBuilder<AttemptItem> builder)
     {
         builder.ToTable(t => t.HasCheckConstraint("ck_attempt_items_time_spent_seconds", "time_spent_seconds >= 0"));
-        builder.Property(i => i.OptionOrder).HasColumnType("jsonb");
         builder.HasOne(i => i.Question).WithMany().HasForeignKey(i => i.QuestionId).OnDelete(DeleteBehavior.NoAction);
         builder.HasMany(i => i.SelectedOptions)
             .WithOne(o => o.AttemptItem)
