@@ -112,6 +112,13 @@ Other optional settings work as before, as variables or secrets: `Features__Shar
 
 **From your machine**: `cd cloudflare && npx wrangler d1 migrations apply DB --remote && npx wrangler deploy`.
 
+**Cloudflare Workers Builds** (the dashboard's Git integration): the `latihansoal` Worker is already connected to this
+repository, and its check shows on pull requests. Pick one deploy path, or both will deploy every merge:
+- either disconnect it (Workers → latihansoal → Settings → Builds) and deploy with the GitHub workflow above;
+- or keep it and set the root directory to `cloudflare`, the build command to `npm ci`, and the deploy command to
+  `npx wrangler d1 migrations apply DB --remote && npx wrangler deploy`, so migrations run first. It deploys every
+  push to `main` with no approval step, and it must be able to build the container image.
+
 The Worker goes live first, then the container: the old one gets SIGTERM and may take up to 15 minutes to stop.
 
 ## 5. Schema changes
