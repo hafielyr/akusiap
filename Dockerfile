@@ -10,7 +10,7 @@ COPY src/Akusiap.Domain/Akusiap.Domain.csproj src/Akusiap.Domain/
 COPY src/Akusiap.Application/Akusiap.Application.csproj src/Akusiap.Application/
 COPY src/Akusiap.Infrastructure/Akusiap.Infrastructure.csproj src/Akusiap.Infrastructure/
 COPY src/Akusiap.Web/Akusiap.Web.csproj src/Akusiap.Web/
-RUN dotnet restore src/Akusiap.Web/Akusiap.Web.csproj -r linux-x64
+RUN dotnet restore src/Akusiap.Web/Akusiap.Web.csproj -r linux-x64 -p:PublishReadyToRun=true
 
 COPY src/ src/
 # ReadyToRun shortens the cold start when the container wakes; the compiled CSS is committed (no Tailwind step).
