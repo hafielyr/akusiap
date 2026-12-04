@@ -13,7 +13,7 @@ namespace Akusiap.IntegrationTests.Access;
 
 /// <summary>ENT-04: <c>/learn/akses</c> lists the learner's purchases and subscriptions by end date, ended ones apart.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class MyAccessTests(PostgresFixture database)
+public sealed partial class MyAccessTests(DatabaseFixture database)
 {
     private static readonly DateTime Now = TestClock.DefaultStart;
 

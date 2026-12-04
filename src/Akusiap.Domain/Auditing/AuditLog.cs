@@ -16,7 +16,7 @@ public class AuditLog
 
     public string EntityId { get; set; } = string.Empty;
 
-    /// <summary>JSON (jsonb), optional.</summary>
+    /// <summary>JSON text, optional.</summary>
     public string? Changes { get; set; }
 
     public DateTime CreatedAt { get; set; }

@@ -17,7 +17,6 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
         });
         builder.Property(u => u.Email).IsRequired().HasColumnType("text");
         // Existing rows get true; the sentinel makes EF still insert an explicit false.
-        builder.Property(u => u.PlanReminderEmails).HasDefaultValue(true).HasSentinel(true);
         // Case-insensitive uniqueness is the ux_users_email index on lower(email), created in the migration
         // because EF can't model expression indexes.
     }
@@ -37,7 +36,6 @@ public sealed class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
 {
     public void Configure(EntityTypeBuilder<AuditLog> builder)
     {
-        builder.Property(a => a.Changes).HasColumnType("jsonb");
         builder.HasOne(a => a.ActorUser).WithMany().HasForeignKey(a => a.ActorUserId).OnDelete(DeleteBehavior.NoAction);
         builder.HasIndex(a => new { a.EntityName, a.EntityId, a.CreatedAt }, "ix_audit_logs_entity")
             .HasDatabaseName("ix_audit_logs_entity")

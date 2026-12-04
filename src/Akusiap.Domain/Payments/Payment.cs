@@ -132,7 +132,7 @@ public class PaymentWebhookEvent
 
     public Payment? Payment { get; set; }
 
-    /// <summary>JSON (jsonb).</summary>
+    /// <summary>JSON text.</summary>
     public string Payload { get; set; } = "{}";
 
     public bool SignatureValid { get; set; }

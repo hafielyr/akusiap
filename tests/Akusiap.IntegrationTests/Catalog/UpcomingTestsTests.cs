@@ -15,7 +15,7 @@ namespace Akusiap.IntegrationTests.Catalog;
 /// test's page with its package (buy for visitors, study tools with access) and the admin form.
 /// </summary>
 [Collection(UsesDatabase.Name)]
-public sealed class UpcomingTestsTests(PostgresFixture database)
+public sealed class UpcomingTestsTests(DatabaseFixture database)
 {
     [Fact]
     public async Task The_list_shows_published_upcoming_tests_soonest_first()

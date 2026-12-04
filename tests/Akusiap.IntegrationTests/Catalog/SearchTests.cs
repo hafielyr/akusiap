@@ -9,7 +9,7 @@ namespace Akusiap.IntegrationTests.Catalog;
 
 /// <summary>BRD-04: /cari finds catalog questions by their text and exams by title, showing only the question stem.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class SearchTests(PostgresFixture database)
+public sealed class SearchTests(DatabaseFixture database)
 {
     [Fact]
     public async Task A_question_is_found_by_its_text_and_shows_only_the_stem()

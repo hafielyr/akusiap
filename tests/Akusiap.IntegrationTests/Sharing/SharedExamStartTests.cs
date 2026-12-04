@@ -14,7 +14,7 @@ namespace Akusiap.IntegrationTests.Sharing;
 
 /// <summary>SHR-03: guests take a shared exam with a name (shown to the creator); signed-in users skip it; flag off is 404.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class SharedExamStartTests(PostgresFixture database)
+public sealed class SharedExamStartTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Without_a_name_a_guest_cannot_start_and_with_one_the_attempt_is_shared()

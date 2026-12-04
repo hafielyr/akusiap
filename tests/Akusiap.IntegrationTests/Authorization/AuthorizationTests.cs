@@ -9,7 +9,7 @@ namespace Akusiap.IntegrationTests.Authorization;
 
 /// <summary>AC-06: AdminOnly and SignedIn policies, and the Indonesian 403/404 pages.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class AuthorizationTests(PostgresFixture database)
+public sealed class AuthorizationTests(DatabaseFixture database)
 {
     [Theory]
     [InlineData("/admin")]

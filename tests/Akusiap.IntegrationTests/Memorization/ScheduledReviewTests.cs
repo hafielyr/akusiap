@@ -12,7 +12,7 @@ namespace Akusiap.IntegrationTests.Memorization;
 
 /// <summary>SRS-02: sets take due cards first, then new ones; a card rated Easy waits out its interval (test clock).</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class ScheduledReviewTests(PostgresFixture database)
+public sealed class ScheduledReviewTests(DatabaseFixture database)
 {
     [Fact]
     public async Task A_card_rated_easy_is_not_due_again_until_its_interval_passes()

@@ -14,7 +14,7 @@ namespace Akusiap.IntegrationTests.Accounts;
 
 /// <summary>AC-03: the Google button follows the configuration, and Google logins link to or create accounts.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class GoogleSignInTests(PostgresFixture database)
+public sealed class GoogleSignInTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Without_config_the_button_is_hidden_and_the_app_still_starts()

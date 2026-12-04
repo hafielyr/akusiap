@@ -17,7 +17,7 @@ public class AttemptItem
 
     public int Position { get; set; }
 
-    /// <summary>JSON (jsonb): shuffled option ids.</summary>
+    /// <summary>JSON text: shuffled option ids.</summary>
     public string? OptionOrder { get; set; }
 
     public bool IsAnswered { get; set; }

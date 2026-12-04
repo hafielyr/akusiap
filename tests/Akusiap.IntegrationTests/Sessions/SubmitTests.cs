@@ -15,7 +15,7 @@ namespace Akusiap.IntegrationTests.Sessions;
 
 /// <summary>SES-06: submitting scores the attempt once; deadlines close it on access or by the sweep.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class SubmitTests(PostgresFixture database)
+public sealed partial class SubmitTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Submitting_scores_unanswered_as_wrong_and_a_second_submit_changes_nothing()

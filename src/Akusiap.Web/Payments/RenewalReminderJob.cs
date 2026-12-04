@@ -10,7 +10,6 @@ using Akusiap.Domain.Notifications;
 using Akusiap.Web.Localization;
 using Akusiap.Web.Options;
 using Akusiap.Web.Pages.Exams;
-using Hangfire;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 
@@ -39,8 +38,6 @@ public sealed partial class RenewalReminderJob(
     private static readonly CultureInfo Indonesian = CultureInfo.GetCultureInfo("id-ID");
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    [AutomaticRetry(Attempts = 0)]
-    [DisableConcurrentExecution(timeoutInSeconds: 600)]
     public async Task<int> RunAsync(CancellationToken cancellationToken)
     {
         var baseUrl = site.Value.BaseUrl.TrimEnd('/');

@@ -1,8 +1,9 @@
+using System.Text.Json;
 using Akusiap.Application.Abstractions;
 using Akusiap.Application.Common;
 using Akusiap.Domain.Content;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Options;
 
 namespace Akusiap.Application.Questions.Import;
@@ -32,12 +33,13 @@ public sealed record ImportPreview(Guid? Key, IReadOnlyList<ImportRowPreview> Ro
 /// <summary>
 /// Bulk import of app questions (ADM-T7, story ADM-02). <see cref="PreviewAsync"/> reads and checks every row and saves
 /// nothing; when all rows are valid it keeps them for 30 minutes under a key. <see cref="ConfirmAsync"/> saves them all
-/// in one transaction, or nothing (D-51).
+/// in one transaction, or nothing (D-51). The rows wait in the distributed cache (Cloudflare KV in production, CF-03),
+/// so a container restart between preview and confirm loses nothing.
 /// </summary>
 public sealed class ImportQuestions(
     IAppDbContext db,
     IQuestionFileReader reader,
-    IMemoryCache cache,
+    IDistributedCache cache,
     ICurrentUser currentUser,
     IClock clock,
     IOptions<ImportOptions> options)
@@ -90,7 +92,11 @@ public sealed class ImportQuestions(
         if (previews.All(p => p.IsValid))
         {
             key = Guid.NewGuid();
-            cache.Set(CacheKey(key.Value), new PendingImport(Actor(), requests), KeepFor);
+            await cache.SetAsync(
+                CacheKey(key.Value),
+                JsonSerializer.SerializeToUtf8Bytes(new PendingImport(Actor(), requests)),
+                new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = KeepFor },
+                cancellationToken).ConfigureAwait(false);
         }
 
         return new ImportPreview(key, previews, []);
@@ -99,7 +105,9 @@ public sealed class ImportQuestions(
     /// <summary>Saves the previewed questions. Returns how many were created.</summary>
     public async Task<Result<int>> ConfirmAsync(Guid key, CancellationToken cancellationToken)
     {
-        if (!cache.TryGetValue(CacheKey(key), out PendingImport? pending) || pending is null || pending.ActorUserId != Actor())
+        var stored = await cache.GetAsync(CacheKey(key), cancellationToken).ConfigureAwait(false);
+        var pending = stored is null ? null : JsonSerializer.Deserialize<PendingImport>(stored);
+        if (pending is null || pending.ActorUserId != Actor())
         {
             return Result.Fail<int>(new Problem(Expired));
         }
@@ -147,7 +155,7 @@ public sealed class ImportQuestions(
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-        cache.Remove(CacheKey(key));
+        await cache.RemoveAsync(CacheKey(key), cancellationToken).ConfigureAwait(false);
         return Result.Ok(pending.Requests.Count);
     }
 

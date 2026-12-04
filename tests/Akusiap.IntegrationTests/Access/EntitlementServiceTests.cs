@@ -18,7 +18,7 @@ namespace Akusiap.IntegrationTests.Access;
 /// guest, free user, purchase holder, subscriber and admin, the question scope, and one viewer query per request.
 /// </summary>
 [Collection(UsesDatabase.Name)]
-public sealed class EntitlementServiceTests(PostgresFixture database)
+public sealed class EntitlementServiceTests(DatabaseFixture database)
 {
     private const int ActiveQuestions = 38;
     private const int ActiveTrialQuestions = 29;
@@ -238,11 +238,7 @@ public sealed class EntitlementServiceTests(PostgresFixture database)
     }
 
     private AppDbContext CountingContext(ViewerQueryCounter counter) =>
-        new(new DbContextOptionsBuilder<AppDbContext>()
-            .UseNpgsql(database.ConnectionString)
-            .UseSnakeCaseNamingConvention()
-            .AddInterceptors(counter)
-            .Options);
+        new(database.Options().AddInterceptors(counter).Options);
 
     /// <summary>Counts executed commands carrying the viewer query tag (the "EF logging" check of the AC).</summary>
     private sealed class ViewerQueryCounter : DbCommandInterceptor

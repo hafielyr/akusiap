@@ -19,7 +19,7 @@ namespace Akusiap.IntegrationTests.Payments;
 /// API and a SUCCESS pays and unlocks the purchase the same way a webhook does, once; checks are spaced out.
 /// </summary>
 [Collection(UsesDatabase.Name)]
-public sealed class DokuStatusCheckTests(PostgresFixture database)
+public sealed class DokuStatusCheckTests(DatabaseFixture database)
 {
     private static readonly DokuOptions Doku = new() { ClientId = "BRN-0000-1234567890123", SecretKey = "SK-test-secret" };
 

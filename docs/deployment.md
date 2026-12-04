@@ -1,193 +1,171 @@
-# Deployment guide
+# Deployment: Cloudflare
 
-How LatihanSoal (code name Akusiap) goes to production at `https://latihansoal.id` (decision D-16, card OPS-02).
+Production runs entirely on Cloudflare's Workers Paid plan (D-145): a Worker runs the app's Docker image as a
+Cloudflare Container, with **D1** as the database, **KV** as the cache and **R2** for storage. This guide covers the
+one-time setup, deploys, schema changes, rollback and backups. The design is in D-146 to D-151.
 
-> **Status (2026-10-19).** The one-time setup in sections 2–5 can be done today. The deployment automation (the `Dockerfile`, the deploy workflow, and `deploy/cloud-init.yaml`, `deploy/compose.yaml` and `deploy/Caddyfile`) is built in **OPS-02**, which follows PAY-04. Until then, sections 6–8 describe how deploys will work. The examples below show what OPS-02 will commit; treat them as the reference, not as files you need to write by hand.
+> **Status (2026-12-04):** built and tested locally and in CI (CF-01 to CF-03); not yet deployed. The names below use
+> the current brand, LatihanSoal, and the placeholder domain `latihansoal.id`; the rebrand to Pilar Pintar (BRD-13)
+> replaces them.
 
-## 1. Overview
+## 1. How it runs
 
 ```
-Phone browser
-   │ HTTPS
-   ▼
-Cloudflare (DNS, proxy, TLS)                   GitHub Actions
-   │ HTTPS (Full strict)                          │ build + test (CI), then image → GHCR
-   ▼                                              │ deploy over SSH (manual approval)
-Hetzner Cloud VPS, Singapore  ◄──────────────────┘
-  ├─ Caddy  (:80/:443, TLS, reverse proxy)
-  └─ app    (ASP.NET Core container, :8080)
-        │ TLS
-        ▼
-Neon PostgreSQL 17, AWS Singapore (paid plan, no scale-to-zero, point-in-time restore)
+Visitor ──HTTPS──▶ Cloudflare ──▶ Worker "latihansoal"            cloudflare/src/index.ts
+                                   │  /internal/* answers 404
+                                   ▼
+                         Durable Object AppContainer (one)       starts the container, forwards requests
+                                   │
+                                   ▼
+                         Container: ASP.NET Core app (:8080)     Dockerfile
+                           │ http://d1.internal  http://kv.internal  http://r2.internal
+                           ▼ (the Worker intercepts these; the container holds no Cloudflare credentials)
+          D1 "latihansoal"            KV "CACHE"                    R2 "latihansoal-storage"
+          the database                import previews (D-151)       sign-in keys (D-151)
+
+Cron */5 ──▶ Worker ──▶ AppContainer.tick() ──▶ POST /internal/jobs/tick (a key only the Worker knows, D-147)
 ```
 
-Rules that never change:
-- **Nothing is built on a laptop.** Images are built in GitHub Actions and pulled from GHCR (`ghcr.io/hafielyr/akusiap`). The image keeps the repository name; renaming the GitHub repository (and so the image) to `latihansoal` is the owner's call (D-92).
-- **Secrets never enter git.** They live in GitHub secrets and in a root-only `.env` on the server.
-- **The database changes only through EF migrations** (D-30). Never run `schema.sql` against a real database. Production has `Database__MigrateOnStartup=false`; the deploy runs the migrations bundle instead.
+- **One container** (`max_instances: 1`, instance `basic`: 1/4 vCPU, 1 GiB RAM), placed in Asia-Pacific next to D1.
+- It **sleeps** after 30 minutes without requests; the 5-minute job cron keeps it warm in practice. A cold start
+  takes a few seconds.
+- Its **disk is wiped** on every restart. Nothing is kept there: data is in D1, the sign-in keys are in R2.
+- When a deploy or a secret **changes the settings**, the next request restarts it with the new ones.
+- It has **internet access** for email (SMTP), DOKU and Google sign-in.
 
-## 2. Domain and Cloudflare (one time)
-1. Add the domain to Cloudflare and switch the registrar's nameservers to the two Cloudflare nameservers.
-2. **DNS**: an `A` record for `@` (and `www` if wanted) pointing to the VPS IPv4, with **Proxied** (orange cloud) on.
-3. **SSL/TLS → Overview**: mode **Full (strict)**.
-4. **SSL/TLS → Origin Server → Create certificate** (RSA, hostnames `example.id, *.example.id`, 15 years). Save the certificate and the private key. Caddy uses them in section 4, which avoids Let's Encrypt challenges failing behind the Cloudflare proxy. *(OPS-02 to confirm this choice in a decision record.)*
-5. **SSL/TLS → Edge Certificates**: turn on **Always Use HTTPS**, and set minimum TLS to 1.2.
+**Cost estimate**, from Cloudflare's pricing page on 2026-12-04, for a 30-day month with the container always warm:
+$5 for Workers Paid, about $6.30 memory, $0.70 disk and $0.85 CPU (10% busy), so about **$13 a month**. D1, KV and R2
+stay within the included amounts at launch. `standard-1` (1/2 vCPU, 4 GiB) costs about $34 a month; change
+`instance_type` in `cloudflare/wrangler.jsonc` if the app feels slow.
 
-## 3. Neon production database (one time)
-1. In the Neon console, create a **separate project** `latihansoal-prod` in **AWS Asia Pacific (Singapore)**. Never point production at the development project.
-2. Pick the paid plan (D-16). On the compute, **turn off scale-to-zero**. Set point-in-time restore to at least 7 days.
-3. Create a role for the app (for example `latihansoal_app`), owner of database `latihansoal`.
-4. Copy the **.NET** connection string (`Host=…;Database=latihansoal;Username=latihansoal_app;Password=…;SSL Mode=Require`). It goes into GitHub secrets and the server `.env` (sections 4 and 5).
+## 2. One-time setup
 
-## 4. Hetzner VPS (one time)
-1. In the Hetzner Cloud Console, create a server:
-   - location **Singapore**, image **Ubuntu 24.04**, 2 vCPU with 4 GB RAM (D-16);
-   - add your SSH public key;
-   - under *Cloud config*, paste `deploy/cloud-init.yaml` (OPS-02).
-2. Create a **Hetzner firewall** for the server. Allow inbound TCP 22 from your own IP only, and 80/443 (ideally only from Cloudflare's IP ranges, https://www.cloudflare.com/ips/).
-3. What cloud-init does (until OPS-02 ships it, do this by hand over SSH):
-   - creates user `deploy` with your SSH key and no password, and disables root and password SSH login;
-   - turns on `ufw` allowing 22, 80 and 443, and `unattended-upgrades` for security patches;
-   - installs Docker Engine and the compose plugin, and adds `deploy` to the `docker` group;
-   - creates `/opt/latihansoal` (owner `deploy`) and `/opt/latihansoal/keys` for the app's data-protection keys.
-4. Put the Cloudflare origin certificate and key at `/opt/latihansoal/certs/origin.pem` and `/opt/latihansoal/certs/origin-key.pem` (`chmod 600` on the key).
-5. Log the server in to GHCR with a GitHub token that can only read packages (fine-grained token or classic PAT with `read:packages`):
+You need a Cloudflare account on **Workers Paid**, your domain added to Cloudflare, and Node 20 or later.
+Docker is needed only to deploy from your own machine; the GitHub **Deploy** workflow builds the image itself.
+
+1. **Sign in with wrangler.**
    ```
-   echo <token> | docker login ghcr.io -u hafielyr --password-stdin
+   cd cloudflare
+   npm ci
+   npx wrangler login
    ```
-
-### Server files (`/opt/latihansoal`, committed by OPS-02 under `deploy/`)
-
-`compose.yaml`
-```yaml
-services:
-  app:
-    image: ghcr.io/hafielyr/akusiap:${APP_TAG}
-    env_file: .env
-    restart: unless-stopped
-    volumes:
-      - ./keys:/keys            # ASP.NET data-protection keys: keeps users signed in across deploys
-  caddy:
-    image: caddy:2
-    restart: unless-stopped
-    ports: ["80:80", "443:443"]
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./certs:/etc/caddy/certs:ro
-      - caddy_data:/data
-volumes:
-  caddy_data:
-```
-
-`Caddyfile`
-```
-example.id, www.example.id {
-    tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin-key.pem
-    encode zstd gzip
-    reverse_proxy app:8080 {
-        # Cloudflare sends the real visitor IP in CF-Connecting-IP.
-        header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
-    }
-}
-```
-
-`.env` (owner root, `chmod 600`, written by the deploy workflow from GitHub secrets)
-```
-APP_TAG=<git sha deployed>
-ASPNETCORE_ENVIRONMENT=Production
-ASPNETCORE_HTTP_PORTS=8080
-ConnectionStrings__Default=Host=…;Database=latihansoal;Username=latihansoal_app;Password=…;SSL Mode=Require
-Database__MigrateOnStartup=false
-Seed__AdminEmail=…
-Seed__AdminPassword=…
-Support__WhatsAppNumber=62…
-Site__BaseUrl=https://latihansoal.id          # links in account emails (AC-02, required)
-Features__Sharing=true                        # shared exam links (SHR-05); false hides sharing and makes /s/... 404
-Email__From=LatihanSoal <no-reply@latihansoal.id>
-Email__Smtp__Host=smtp-relay.brevo.com        # or email-smtp.<region>.amazonaws.com for SES
-Email__Smtp__Port=587
-Email__Smtp__UserName=…
-Email__Smtp__Password=…
-# Background jobs (Hangfire on the same database; dashboard at /admin/jobs for admins). Jobs__Enabled=false turns them off.
-#   Recurring (UTC cron): sweep-expired-attempts */5 min, expire-pending-payments */15 min, expire-access 00:05 WIB,
-#   renewal-reminders 09:00 WIB (needs Site__BaseUrl and SMTP; skipped without a base URL).
-# Payment channels shown at checkout (PAY-03); omit to use the defaults (all enabled, no minimum):
-# Payments__Channels__0__Code=QRIS  Payments__Channels__0__Method=QRIS  Payments__Channels__0__Label=QRIS  Payments__Channels__0__MinAmountIdr=0
-# Payments__Channels__1__Code=VA-BCA  …__Method=VirtualAccount  …__Channel=BCA  …__Label=BCA Virtual Account  …__Enabled=true
-Authentication__Google__ClientId=…            # optional (AC-03); the Google button shows only when both are set
-Authentication__Google__ClientSecret=…
-# DOKU (PAY-04, D-110). Live keys only on the server; sandbox keys locally (user-secrets). In the DOKU Back Office set
-# the notification URL to https://latihansoal.id/webhooks/doku and activate QRIS, the VA banks, e-wallets and cards.
-Doku__ClientId=…
-Doku__SecretKey=…
-Doku__Environment=Production                  # default Sandbox; a Development run refuses Production
-# Doku__ReturnUrl defaults to Site__BaseUrl + /bayar/{0}; Doku__VirtualAccountMinutes=1440, Doku__HostedPageMinutes=30
-```
-
-**App changes OPS-02 must make so this works:**
-- store data-protection keys in `/keys`, otherwise every deploy signs everyone out;
-- honour forwarded headers from Caddy (scheme and client IP);
-- protect the Hangfire dashboard;
-- add structured logging.
-
-## 5. GitHub (one time)
-1. **Settings → Environments → New environment `production`**: add yourself as a *required reviewer*, so every deploy waits for your approval.
-2. Add the environment secrets:
+2. **Create the resources in Asia-Pacific** (D1 can't move after it is created):
+   ```
+   npx wrangler d1 create latihansoal --location apac
+   npx wrangler kv namespace create CACHE
+   npx wrangler r2 bucket create latihansoal-storage --location apac
+   ```
+   Paste the D1 `database_id` and the KV `id` into `cloudflare/wrangler.jsonc` (replace `REPLACE_WITH_…`) and commit.
+3. **Settings that aren't secret**: edit `vars` in `cloudflare/wrangler.jsonc` (`Site__BaseUrl`, `Email__From`, the
+   SMTP host) and uncomment `routes` with your domain.
+4. **Create the schema**:
+   ```
+   npx wrangler d1 migrations apply DB --remote
+   ```
+5. **Secrets**, one at a time with `npx wrangler secret put <Name>` (wrangler offers to create the Worker the first
+   time). Every variable or secret whose name contains `__` reaches the app as that ASP.NET Core setting.
 
    | Secret | Value |
    |---|---|
-   | `DEPLOY_HOST` | VPS IPv4 |
-   | `DEPLOY_USER` | `deploy` |
-   | `DEPLOY_SSH_KEY` | Private key of a key pair used only for deploys (its public key goes in `~deploy/.ssh/authorized_keys`) |
-   | `DEPLOY_KNOWN_HOSTS` | Output of `ssh-keyscan <VPS IP>` |
-   | `PROD_CONNECTION_STRING` | Neon production connection string (used by the migrations bundle and written to `.env`) |
-   | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | First admin account |
-   | `SUPPORT_WHATSAPP_NUMBER` | Support number, `62…` |
-   | `SITE_BASE_URL`, `EMAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` | Account emails (AC-02). Without `SMTP_HOST` the app runs but drops emails with a warning |
-   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in (AC-03), optional. In Google Cloud Console create an OAuth client of type "Web application" with the authorized redirect URI `https://<your domain>/signin-google` (needs the forwarded-headers change from OPS-02 so the app sees https) |
-   | Later: `DOKU_CLIENT_ID`/`DOKU_SECRET_KEY` | Added with PAY-04 |
-3. Protect `main` so that only PRs that passed CI can be merged (see `docs/ci.md`).
+   | `Seed__AdminEmail`, `Seed__AdminPassword` | First admin account (created on the first start) |
+   | `Support__WhatsAppNumber` | Support number, `62…` |
+   | `Email__Smtp__UserName`, `Email__Smtp__Password` | SMTP login (Brevo or SES). Without SMTP the app drops emails with a warning |
+   | `Doku__ClientId`, `Doku__SecretKey` | Live DOKU keys (PAY-04) |
+   | `Authentication__Google__ClientId`, `Authentication__Google__ClientSecret` | Optional Google sign-in (AC-03) |
 
-## 6. Deploying (after OPS-02)
-1. Merge a PR into `main`. CI runs (`docs/ci.md`).
-2. The **Deploy** workflow starts on `main`:
-   1. builds the image and pushes it to GHCR as `ghcr.io/hafielyr/akusiap:<git sha>`;
-   2. builds an **EF Core migrations bundle** (`efbundle`) for that commit;
-   3. **waits for your approval** (the `production` environment), then over SSH:
-      - writes `.env` from the secrets;
-      - runs the bundle against Neon;
-      - sets `APP_TAG=<git sha>`;
-      - runs `docker compose pull && docker compose up -d`;
-   4. checks `https://<domain>/health` until it reports `{"status":"Healthy",…}`.
-3. You can also run **Actions → Deploy → Run workflow** by hand, for example to redeploy or roll back.
+6. **Deploy**: `npx wrangler deploy` (with Docker running), or run the GitHub workflow (section 4).
+7. **Outside the app**:
+   - Cloudflare dashboard → your domain → **SSL/TLS → Edge Certificates → Always Use HTTPS**: on.
+   - DOKU Back Office: notification URL `https://<domain>/webhooks/doku`; activate QRIS, the VA banks, e-wallets, cards.
+   - Google Cloud Console: authorized redirect URI `https://<domain>/signin-google`.
+   - Email: verify your domain with the SMTP provider (SPF, DKIM), so account emails don't land in spam.
+8. **First checks**:
+   - `https://<domain>/health` answers `{"status":"Healthy","checks":{"database":"Healthy"}}`.
+   - Sign in as the admin and **change its password**.
+   - **Set the plan prices** in Admin → Paket (`/admin/paket`). A new database has plans but no prices; D-141 decided the
+     Learner plan at Rp20.000 a month and Rp110.000 a year (shown as a discount from Rp200.000).
+   - Make one small real payment and check that the receipt email arrives.
 
-**Migrations run before the new version starts**, while the old version is still serving. Every migration must therefore work with the previous app version too: add columns as nullable or with defaults first, and remove things in a later release (expand, then contract).
+## 3. Settings
 
-## 7. After a deploy
-- `https://<domain>/health` shows `"database":"Healthy"`.
-- The home page loads in Indonesian on a phone; sign in as the admin.
-- On the server: `docker compose -f /opt/latihansoal/compose.yaml ps` shows both containers *Up*, and `docker compose logs --tail 100 app` has no errors.
+The Worker passes these to the app on every start; never set them yourself:
 
-## 8. Rollback
-- **App**: run **Actions → Deploy → Run workflow** with the previous tag (the git sha of the last good deploy, listed under GHCR package versions). By hand on the server: set `APP_TAG=<previous sha>` in `.env`, then `docker compose up -d`.
-- **Database**: migrations are not rolled back automatically. Because migrations are backward compatible (section 6), the old app version keeps working on the new schema. If data itself must be restored, use Neon **point-in-time restore**: restore to a new branch first, check it, then switch over. Never restore over production blindly.
-
-## 9. Routine operations
-
-| Task | How |
+| Setting | Value |
 |---|---|
-| View logs | `docker compose -f /opt/latihansoal/compose.yaml logs -f app` |
-| Restart the app | `docker compose -f /opt/latihansoal/compose.yaml restart app` |
-| Free disk space | `docker image prune -f` (old image versions) |
-| OS updates | Automatic (`unattended-upgrades`); reboot during a quiet hour when `/var/run/reboot-required` exists |
-| Database backups | Neon point-in-time restore (paid plan); check the retention window once a quarter |
-| Rotate a secret | Update the GitHub secret, then redeploy so `.env` is rewritten |
+| `ConnectionStrings__Default` | `D1 Gateway=http://d1.internal/` (D-148) |
+| `Cache__Gateway`, `Storage__Gateway` | `http://kv.internal/`, `http://r2.internal/` (D-151) |
+| `Jobs__TickKey`, `Jobs__TickMinutes` | A random key kept in the Durable Object, and 5 (D-147) |
+| `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `true`: the app trusts the scheme and client IP the Worker sends |
 
-## 10. Before the first public launch
-- [ ] OPS-02 is done: `Dockerfile`, deploy workflow, `deploy/` files, data-protection keys volume, forwarded headers
-- [ ] Legal pages live (AC-05); email confirmation and reset work with the production SMTP sender (AC-02)
-- [ ] DOKU production keys set and a real small payment tested (PAY-04 to PAY-06)
-- [ ] A strong admin password, and the `Seed__AdminPassword` secret removed or rotated after first sign-in
-- [ ] Neon production on the paid plan, scale-to-zero off, point-in-time restore on
-- [ ] Cloudflare Full (strict), the origin certificate installed, and the Hetzner firewall limited to Cloudflare IPs on 80/443
-- [ ] `main` protected by the CI check; the `production` environment requires approval
+Other optional settings work as before, as variables or secrets: `Features__Sharing`, `Payments__Channels__…`,
+`Doku__ReturnUrl`, `Doku__VirtualAccountMinutes`, `Email__Smtp__Port`, `Email__Smtp__EnableSsl`.
+
+## 4. Deploying
+
+**From GitHub** (no Docker needed on your machine):
+1. One time, in **Settings → Environments → New environment `production`**: add yourself as a required reviewer, and
+   add the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. Create the token under My Profile → API Tokens
+   from the "Edit Cloudflare Workers" template, and add D1 Edit and, when the token page lists it, Containers Edit.
+2. Merge to `main` and wait for CI.
+3. **Actions → Deploy → Run workflow** on `main`. It applies new D1 migrations, then runs `wrangler deploy`, which
+   builds the image, pushes it to Cloudflare's registry and rolls the container over to it.
+
+**From your machine**: `cd cloudflare && npx wrangler d1 migrations apply DB --remote && npx wrangler deploy`.
+
+**Cloudflare Workers Builds** (the dashboard's Git integration): the `latihansoal` Worker is already connected to this
+repository, and its check shows on pull requests. Pick one deploy path, or both will deploy every merge:
+- either disconnect it (Workers → latihansoal → Settings → Builds) and deploy with the GitHub workflow above;
+- or keep it and set the root directory to `cloudflare`, the build command to `npm ci`, and the deploy command to
+  `npx wrangler d1 migrations apply DB --remote && npx wrangler deploy`, so migrations run first. It deploys every
+  push to `main` with no approval step, and it must be able to build the container image.
+
+The Worker goes live first, then the container: the old one gets SIGTERM and may take up to 15 minutes to stop.
+
+## 5. Schema changes
+
+1. `dotnet ef migrations add <ID>_<Change> -p src/Akusiap.Infrastructure -s src/Akusiap.Web`
+2. `tools/d1-migrations.sh`: writes the matching `cloudflare/migrations/NNNN_<ID>_<Change>.sql`. Commit both.
+   CI fails if they don't match.
+3. The Deploy workflow applies it before the new code runs, so the old code must still work with it: add columns
+   and tables first, and drop them in a later release.
+
+Rules (D-149): never edit an applied file. D1 ignores `PRAGMA foreign_keys`, so review any migration that rebuilds a
+table and use `PRAGMA defer_foreign_keys = true`. D1 stops a statement or batch after 30 seconds: change large tables
+in chunks.
+
+## 6. Rollback and backups
+
+- **Code**: revert the bad commit on `main` and run Deploy again. `npx wrangler rollback` returns the Worker to its
+  previous version, but redeploying is the reliable way to get the previous container image too.
+- **Database**: D1 Time Travel can restore any minute of the last 30 days:
+  ```
+  npx wrangler d1 time-travel info latihansoal
+  npx wrangler d1 time-travel restore latihansoal --timestamp=<ISO time or unix seconds>
+  ```
+  A restore overwrites the database in place. For a copy to keep: `npx wrangler d1 export latihansoal --remote --output backup.sql`.
+- **Sign-in keys**: never delete `data-protection/` in the R2 bucket; that signs everyone out and breaks reset links.
+
+## 7. Operating
+
+- **Logs**: `npx wrangler tail` for the Worker; the container's console output is under Workers → latihansoal →
+  Containers in the dashboard.
+- **Jobs**: each tick's result is in the Worker log ("Jobs ran …"). A failing job is logged and the others still run.
+- **Health**: `/health` checks D1 with a real query.
+
+### Not possible yet: loading the CPNS package into production
+`load-cpns-pack <folder>` builds the CPNS package and its 10 tryout sets from the bank-soal files on your machine.
+It writes through the app's own connection string, and production D1 is reachable only from inside the container, so
+it can't run against production yet. Options for the owner to choose from:
+1. An operator route on the Worker (`/__ops/d1/`) that answers only while an `OPS_TOKEN` secret is set and only to that
+   token, so the command can run from your machine for the load. The secret is then deleted. Small change, but it
+   opens direct database access while the secret exists.
+2. An admin page that takes the bank-soal files as an upload and runs the same loader inside the app.
+3. Load into a local SQLite file and import the content tables into D1 with `wrangler d1 execute --file`.
+
+## 8. Checklist before going live
+- [ ] D1, KV and R2 created in APAC; ids in `wrangler.jsonc`; migrations applied
+- [ ] Secrets set; `vars` and `routes` use the real domain
+- [ ] Always Use HTTPS on; DOKU notification URL and Google redirect URI registered
+- [ ] `/health` is Healthy; admin password changed; plan prices set
+- [ ] A real payment completed and its receipt email received
+- [ ] GitHub `production` environment with the Cloudflare token and a required reviewer

@@ -5,7 +5,7 @@ using Akusiap.TestSupport.Builders;
 using Akusiap.TestSupport.Database;
 using Akusiap.TestSupport.Web;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
+using Microsoft.Data.Sqlite;
 
 namespace Akusiap.IntegrationTests.Admin;
 
@@ -51,10 +51,10 @@ public sealed class PlanPricesTests : IAsyncLifetime
         }
 
         await using var db = _database.CreateContext();
-        var duplicate = await Assert.ThrowsAsync<PostgresException>(() => db.Database.ExecuteSqlAsync(
+        var duplicate = await Assert.ThrowsAsync<SqliteException>(() => db.Database.ExecuteSqlAsync(
             $"INSERT INTO plan_prices (plan_id, duration_months, price_idr, is_active) VALUES ({teacher}, 1, 60000, true)"));
 
-        Assert.Equal("ix_plan_prices_plan_id_duration_months", duplicate.ConstraintName);
+        Assert.Contains("UNIQUE constraint failed: plan_prices.plan_id, plan_prices.duration_months", duplicate.Message, StringComparison.Ordinal);
         Assert.Single(await PricesAsync(teacher));
     }
 

@@ -14,7 +14,7 @@ namespace Akusiap.IntegrationTests.Planning;
 
 /// <summary>PLN-04 (D-122): a goal's progress page with answered and mastered shares per topic, weakest first.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class GoalProgressTests(PostgresFixture database)
+public sealed class GoalProgressTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Shares_follow_answers_and_cards_and_the_weakest_topic_comes_first()

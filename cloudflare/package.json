@@ -1,0 +1,16 @@
+{
+  "name": "latihansoal-cloudflare",
+  "private": true,
+  "description": "Cloudflare Worker that runs the app container and gives it D1, R2 and KV (CF-03).",
+  "type": "module",
+  "scripts": {
+    "check": "wrangler types && tsc --noEmit",
+    "deploy": "wrangler deploy",
+    "migrations:apply": "wrangler d1 migrations apply DB --remote",
+    "gateway:dev": "wrangler dev -c test/wrangler.jsonc"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "wrangler": "4.170.0"
+  }
+}

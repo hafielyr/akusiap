@@ -7,7 +7,6 @@ using Akusiap.Domain;
 using Akusiap.Domain.Notifications;
 using Akusiap.Domain.Payments;
 using Akusiap.Web.Localization;
-using Hangfire;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 
@@ -23,7 +22,6 @@ public sealed partial class ReceiptJob(IAppDbContext db, IEmailSender sender, IS
     private static readonly CultureInfo Indonesian = CultureInfo.GetCultureInfo("id-ID");
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    [AutomaticRetry(Attempts = 0)]
     public async Task RunAsync(long paymentId, CancellationToken cancellationToken)
     {
         var payment = await db.Payments
@@ -123,16 +121,6 @@ public sealed partial class ReceiptJob(IAppDbContext db, IEmailSender sender, IS
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Could not send the receipt for {OrderNumber}.")]
     private static partial void LogFailed(ILogger logger, Exception exception, string orderNumber);
-}
-
-/// <summary>Queues jobs on Hangfire (PAY-07).</summary>
-public sealed class HangfirePaymentJobs(IBackgroundJobClient jobs) : IPaymentJobs
-{
-    public Task QueueReceiptAsync(long paymentId, CancellationToken cancellationToken)
-    {
-        jobs.Enqueue<ReceiptJob>(job => job.RunAsync(paymentId, CancellationToken.None));
-        return Task.CompletedTask;
-    }
 }
 
 /// <summary>Runs the job at once in its own scope; used when background jobs are off (tests).</summary>

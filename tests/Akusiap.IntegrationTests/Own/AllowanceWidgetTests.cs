@@ -8,7 +8,7 @@ namespace Akusiap.IntegrationTests.Own;
 
 /// <summary>OWN-05: the usage bar shows the numbers from AllowancePolicy on own-content pages and the profile.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class AllowanceWidgetTests(PostgresFixture database)
+public sealed class AllowanceWidgetTests(DatabaseFixture database)
 {
     [Fact]
     public async Task The_bar_shows_used_and_allowed_questions_and_exams()

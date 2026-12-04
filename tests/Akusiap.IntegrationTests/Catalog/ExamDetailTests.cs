@@ -17,7 +17,7 @@ namespace Akusiap.IntegrationTests.Catalog;
 /// same way as in the ENT-02 tests (purchases, subscriptions, roles).
 /// </summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class ExamDetailTests(PostgresFixture database)
+public sealed partial class ExamDetailTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Guest_on_a_paid_exam_gets_the_trial_then_buy_and_subscribe()

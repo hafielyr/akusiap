@@ -1,0 +1,63 @@
+// Production: the Worker, the app container, and D1 / R2 / KV (CF-03, D-150). Setup and deploys: docs/deployment.md.
+//
+// Before the first deploy, create the resources in Asia-Pacific and paste their ids below (section 2 of the guide):
+//   npx wrangler d1 create latihansoal --location apac
+//   npx wrangler kv namespace create CACHE
+//   npx wrangler r2 bucket create latihansoal-storage --location apac
+// Secrets (never in this file): npx wrangler secret put <Name>, for example Doku__SecretKey. Every variable or secret
+// whose name contains "__" (an ASP.NET Core setting) is passed to the app.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "latihansoal",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+
+  // Your domain, once it is on Cloudflare (Workers → custom domains); until then the app answers on workers.dev.
+  // "routes": [{ "pattern": "latihansoal.id", "custom_domain": true }, { "pattern": "www.latihansoal.id", "custom_domain": true }],
+
+  "containers": [
+    {
+      "class_name": "AppContainer",
+      "image": "../Dockerfile",
+      "image_build_context": "..",
+      // basic = 1/4 vCPU, 1 GiB RAM, 4 GB disk (about $13/month kept warm). standard-1 doubles the CPU and gives 4 GiB.
+      "instance_type": "basic",
+      "max_instances": 1,
+      // Near D1 (created with --location apac) and Indonesian visitors.
+      "constraints": { "regions": ["APAC"] }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "APP", "class_name": "AppContainer" }]
+  },
+  "exports": {
+    "AppContainer": { "type": "durable-object", "storage": "sqlite" }
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "latihansoal",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "kv_namespaces": [{ "binding": "CACHE", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }],
+  "r2_buckets": [{ "binding": "STORAGE", "bucket_name": "latihansoal-storage" }],
+
+  // Background jobs: the app runs whatever is due in the last 5 minutes (Jobs__TickMinutes).
+  "triggers": { "crons": ["*/5 * * * *"] },
+
+  // Settings that are not secret. Secrets: see docs/deployment.md, section 3.
+  "vars": {
+    "ASPNETCORE_ENVIRONMENT": "Production",
+    "Database__MigrateOnStartup": "false",
+    "Site__BaseUrl": "https://latihansoal.id",
+    "Features__Sharing": "true",
+    "Email__From": "LatihanSoal <no-reply@latihansoal.id>",
+    "Email__Smtp__Host": "smtp-relay.brevo.com",
+    "Email__Smtp__Port": "587",
+    "Doku__Environment": "Production"
+  }
+}

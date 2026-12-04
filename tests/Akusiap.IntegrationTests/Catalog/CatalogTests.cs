@@ -20,7 +20,7 @@ namespace Akusiap.IntegrationTests.Catalog;
 /// unique word and searches for it.
 /// </summary>
 [Collection(UsesDatabase.Name)]
-public sealed class CatalogTests(PostgresFixture database)
+public sealed class CatalogTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Draft_unpublished_taken_down_and_learner_exams_never_appear()
@@ -163,16 +163,20 @@ public sealed class CatalogTests(PostgresFixture database)
         await using var app = new AppFactory(database);
         using var client = app.CreateClient();
         var token = TestData.Unique();
+        var ownSubjects = new HashSet<string>(StringComparer.Ordinal);
         await using (var db = database.CreateContext())
         {
+            var exams = new List<Exam>();
             for (var i = 1; i <= 25; i++)
             {
                 var exam = TestData.Exam().Titled($"Halaman {token} {i:00}").Paid(49_000).WithQuestions(4, trial: 4).Build();
                 exam.Description = string.Join(' ', Enumerable.Repeat("Deskripsi ujian yang cukup panjang untuk kartu.", 6));
-                db.Exams.Add(exam);
+                exams.Add(exam);
             }
 
+            db.Exams.AddRange(exams);
             await db.SaveChangesAsync();
+            ownSubjects.UnionWith(exams.Select(e => e.SubjectId?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty));
         }
 
         var first = await client.GetStringAsync(new Uri($"/ujian?q={token}", UriKind.Relative));
@@ -181,7 +185,13 @@ public sealed class CatalogTests(PostgresFixture database)
         Assert.Equal(20, CardIds(first).Count);
         Assert.Equal(5, CardIds(second).Count);
         Assert.Contains("Halaman 2 dari 2", second, StringComparison.Ordinal);
-        Assert.True(System.Text.Encoding.UTF8.GetByteCount(first) < 50 * 1024, $"First page is {System.Text.Encoding.UTF8.GetByteCount(first)} bytes");
+        // The subject filter lists every subject with a published exam, so other tests' subjects in this run's shared
+        // database would count too; only this test's own subjects count toward the budget.
+        var budgeted = System.Text.RegularExpressions.Regex.Replace(
+            first,
+            "\\s*<option value=\"(\\d+)\">[^<]*</option>",
+            m => ownSubjects.Contains(m.Groups[1].Value) ? m.Value : string.Empty);
+        Assert.True(System.Text.Encoding.UTF8.GetByteCount(budgeted) < 50 * 1024, $"First page is {System.Text.Encoding.UTF8.GetByteCount(budgeted)} bytes");
         Assert.DoesNotContain("<img", first, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -201,15 +211,14 @@ public sealed class CatalogTests(PostgresFixture database)
 
         var user = await SaveAsync(TestData.User().Build());
         var counter = new CommandCounter();
-        await using var counted = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
-            .UseNpgsql(database.ConnectionString).UseSnakeCaseNamingConvention().AddInterceptors(counter).Options);
+        await using var counted = new AppDbContext(database.Options().AddInterceptors(counter).Options);
         var catalog = new ListCatalog(counted, new EntitlementService(counted, new FakeCurrentUser(user.Id), new TestClock()));
 
         var page = await catalog.HandleAsync(new CatalogFilter(token), CancellationToken.None);
 
         Assert.Equal(20, page.Items.Count);
-        // Count + page of cards + the viewer's purchases/subscriptions; nothing per card.
-        Assert.Equal(3, counter.Count);
+        // Count + page of cards + the page's topics + the viewer's purchases/subscriptions; nothing per card.
+        Assert.Equal(4, counter.Count);
     }
 
     [Theory]

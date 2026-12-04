@@ -2,6 +2,7 @@ using Akusiap.Application.Abstractions;
 using Akusiap.Application.Payments;
 using Akusiap.Application.Questions.Import;
 using Akusiap.Domain.Users;
+using Akusiap.Infrastructure.Cloudflare;
 using Akusiap.Infrastructure.Email;
 using Akusiap.Infrastructure.Identity;
 using Akusiap.Infrastructure.Importing;
@@ -30,11 +31,19 @@ public static class DependencyInjection
         ArgumentNullException.ThrowIfNull(environment);
 
         var connectionString = GetRequiredConnectionString(configuration);
-        services.AddDbContext<AppDbContext>(options => options
-            .UseNpgsql(connectionString)
-            .UseSnakeCaseNamingConvention());
+        services.AddHttpClient(Persistence.D1.D1Client.HttpClientName);
+        services.AddDbContext<AppDbContext>((sp, options) => options.UseAppDatabase(
+            connectionString,
+            environment.ContentRootPath,
+            () => sp.GetRequiredService<IHttpClientFactory>().CreateClient(Persistence.D1.D1Client.HttpClientName)));
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
-        services.AddHealthChecks().AddDbContextCheck<AppDbContext>(DatabaseHealthCheckName);
+        services.AddCloudflareServices(configuration);
+
+        // A real query: EF Core's own "can connect" check only looks for a SQLite file, and D1 has none.
+        services.AddHealthChecks().AddDbContextCheck<AppDbContext>(
+            DatabaseHealthCheckName,
+            customTestQuery: async (db, cancellationToken) =>
+                await db.Database.SqlQueryRaw<int>("SELECT 1 AS \"Value\"").SingleAsync(cancellationToken).ConfigureAwait(false) == 1);
 
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IClock, SystemClock>();
@@ -148,7 +157,7 @@ public static class DependencyInjection
         {
             throw new InvalidOperationException(
                 $"Missing setting 'ConnectionStrings:{ConnectionStringName}'. " +
-                $"In development run: dotnet user-secrets set \"ConnectionStrings:{ConnectionStringName}\" \"<connection string>\" --project src/Akusiap.Web. " +
+                $"Development uses \"Data Source=App_Data/akusiap.db\" from appsettings.Development.json. " +
                 $"Elsewhere set the environment variable ConnectionStrings__{ConnectionStringName}.");
         }
 

@@ -17,7 +17,7 @@ namespace Akusiap.IntegrationTests.Payments;
 
 /// <summary>PAY-08: package reminders go out once each (test clock); ended access and stale Pending payments expire.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class ExpiryJobsTests(PostgresFixture database)
+public sealed class ExpiryJobsTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Reminders_are_sent_7_days_and_1_day_before_the_end_once_each()

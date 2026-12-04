@@ -12,7 +12,7 @@ namespace Akusiap.IntegrationTests.Gamification;
 
 /// <summary>DRL-01: a 10-question daily drill from accessible questions (due cards first), with a streak in Jakarta days.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class DailyDrillTests(PostgresFixture database)
+public sealed class DailyDrillTests(DatabaseFixture database)
 {
     [Fact]
     public async Task The_drill_uses_only_accessible_questions_and_due_cards_come_first()

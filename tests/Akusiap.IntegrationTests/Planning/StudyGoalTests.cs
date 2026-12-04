@@ -12,7 +12,7 @@ namespace Akusiap.IntegrationTests.Planning;
 
 /// <summary>PLN-01 (D-119, D-120): exam goals on <c>/learn/target</c> and the countdown on the Today page.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class StudyGoalTests(PostgresFixture database)
+public sealed class StudyGoalTests(DatabaseFixture database)
 {
     private const string GoalsUrl = "/learn/target";
     private const string TodayUrl = "/learn/hari-ini";

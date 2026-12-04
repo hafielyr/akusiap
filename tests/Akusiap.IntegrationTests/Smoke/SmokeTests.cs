@@ -5,7 +5,7 @@ using Akusiap.TestSupport.Web;
 namespace Akusiap.IntegrationTests.Smoke;
 
 [Collection(UsesDatabase.Name)]
-public sealed class SmokeTests(PostgresFixture database)
+public sealed class SmokeTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Health_returns_200()

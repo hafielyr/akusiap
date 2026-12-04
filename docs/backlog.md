@@ -741,3 +741,40 @@ Owner request (2026-11-13): a visitor without an account takes one 30-question t
   - Starting a Simulation of the package offers the sets and takes the chosen set's 110 questions, TWK, then TIU, then TKP.
   - The description gives the real counts and doesn't mention BKN or KemenPAN-RB.
 - Tests: unit (set assignment), integration (load, reload, start a set).
+
+## E17 Cloudflare (M12)
+
+Owner decision 2026-12-03/04 (D-145): run everything on Cloudflare Workers Paid, with D1, R2 and KV. Supersedes OPS-02.
+
+### CF-01 SQLite database and jobs without Hangfire · L
+- Stories: owner request (2026-12-03) · Depends on: (none)
+- Scope: move EF Core from PostgreSQL to SQLite, the engine behind D1 (D-146): one new migration, app-made ids, UTC text times, REAL for decimals, portable checks and expression indexes; tests on a SQLite file per run. Replace Hangfire with `JobRunner` and a tick endpoint for the Worker's cron (D-147).
+- AC:
+  - `dotnet build -warnaserror` and `dotnet test` pass without any database server.
+  - Every unique, check and foreign key rule from `schema.sql` that the schema tests cover is still enforced.
+  - The six recurring jobs keep their schedules; `POST /internal/jobs/tick` runs those due in its window once, and only with the key.
+- Tests: unit (cron schedules), integration (schema, job tick, the existing suite).
+
+### CF-02 Cloudflare D1 through the Worker's gateway · L
+- Stories: owner request (2026-12-03) · Depends on: CF-01
+- Scope: an ADO.NET provider under EF Core's SQLite provider that sends SQL to a D1 gateway in the Worker; transactions become atomic D1 batches (D-148). D1 migration files generated from the EF ones and checked in CI (D-149). A local gateway test Worker and `tools/d1-test.sh`.
+- AC:
+  - The whole integration suite passes against a local D1 through the gateway.
+  - A save that breaks a unique rule changes nothing and surfaces as `DbUpdateException`.
+  - `wrangler d1 migrations apply` builds the schema from `cloudflare/migrations`; CI fails when a migration has no matching file.
+- Tests: integration (D1 SQL preparation, D1-safe model, the suite on D1 in CI).
+
+### CF-03 Worker, container and deploys · L
+- Stories: owner request (2026-12-04) · Depends on: CF-02
+- Scope: `Dockerfile`; `cloudflare/` Worker with the `AppContainer` Durable Object (start, forward, settings, outbound interception for D1/KV/R2, cron tick), `wrangler.jsonc`; KV as the distributed cache and R2 for the data-protection keys (D-150, D-151); forwarded headers; GitHub CI (Worker type-check, D1 tests, image build) and a manual Deploy workflow; `docs/deployment.md`.
+- AC:
+  - CI type-checks the Worker and builds the image; `wrangler deploy --dry-run` accepts the configuration.
+  - The container gets every `__` setting from Worker variables and secrets, and restarts when they change.
+  - Sign-ins survive a container restart (keys in R2); an import preview survives one (KV).
+  - The public can't reach `/internal/*`; `/health` checks D1 with a real query.
+- Tests: integration (job tick, cache); the Worker is type-checked. A first real deploy is the owner's step (docs/deployment.md).
+
+### BRD-13 Rebrand to Pilar Pintar · M
+- Stories: owner request (2026-12-03) · Depends on: (none)
+- Scope: the user-visible name, domain, email sender, Instagram and WhatsApp handles, page titles and social descriptions, logo text, legal pages and docs; the Worker, D1, R2 names and `Site__BaseUrl` in `cloudflare/wrangler.jsonc`. The code name Akusiap stays.
+- AC: no user-visible "LatihanSoal" remains; links and emails use the new domain.

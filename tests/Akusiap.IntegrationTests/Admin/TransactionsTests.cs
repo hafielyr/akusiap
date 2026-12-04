@@ -13,7 +13,7 @@ namespace Akusiap.IntegrationTests.Admin;
 
 /// <summary>PAY-10: admin transactions. Every query includes a unique user name, so other tests' payments never match.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class TransactionsTests(PostgresFixture database)
+public sealed partial class TransactionsTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Filters_combine_and_the_export_matches_them()
@@ -63,7 +63,7 @@ public sealed partial class TransactionsTests(PostgresFixture database)
 
         Assert.Contains("Saldo tidak cukup · 2 kali dicoba ulang", list, StringComparison.Ordinal);
         Assert.Contains("evt-" + token, detail, StringComparison.Ordinal);
-        Assert.Contains("\"status\": \"FAILED\"", detail, StringComparison.Ordinal); // jsonb normalizes spacing
+        Assert.Contains("{\"status\":\"FAILED\"}", detail, StringComparison.Ordinal); // the payload exactly as received
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
     }
 

@@ -9,7 +9,7 @@ namespace Akusiap.IntegrationTests.Memorization;
 
 /// <summary>SRS-03: today's due counts, per exam and in total, only for exams with access; the learner's home page.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class TodayTests(PostgresFixture database)
+public sealed class TodayTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Counts_match_the_due_cards_and_exams_without_access_are_excluded()

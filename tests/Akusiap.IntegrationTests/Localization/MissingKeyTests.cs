@@ -15,7 +15,7 @@ namespace Akusiap.IntegrationTests.Localization;
 /// framework's English validation messages.
 /// </summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class MissingKeyTests(PostgresFixture database)
+public sealed partial class MissingKeyTests(DatabaseFixture database)
 {
     public static TheoryData<string> PublicPages =>
         ["/", "/ujian", "/jadwal-tes", "/harga", "/cari", "/akun/masuk", "/akun/daftar", "/akun/lupa-sandi"];

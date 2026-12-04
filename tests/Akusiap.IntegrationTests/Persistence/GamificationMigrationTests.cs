@@ -36,10 +36,9 @@ public sealed class GamificationMigrationTests : IAsyncLifetime
     public async Task Attempts_reference_class_assignments()
     {
         await using var db = _database.CreateContext();
-        var foreignKeys = await db.Database.SqlQueryRaw<string>(
-            "SELECT conname AS \"Value\" FROM pg_constraint WHERE conrelid = 'attempts'::regclass AND contype = 'f'").ToListAsync();
+        var foreignKeys = await SchemaAssertions.ForeignKeysAsync(db, "attempts");
 
-        Assert.Contains("fk_attempts_class_assignments_class_assignment_id", foreignKeys);
+        Assert.Contains("class_assignment_id -> class_assignments(id)", foreignKeys);
     }
 
     [Fact]

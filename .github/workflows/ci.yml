@@ -1,6 +1,6 @@
 # CI: build and test every push to main and every pull request (F-08, docs/ci.md).
-# The steps mirror the local commands in README.md. Tests use a throwaway PostgreSQL 17 service container (D-15),
-# never Neon.
+# The steps mirror the local commands in README.md. Tests use SQLite files (CF-01) and, a second time, a local
+# Cloudflare D1 behind the Worker's gateway (CF-02). The container image is built but not pushed (CF-03).
 name: CI
 
 on:
@@ -20,29 +20,12 @@ jobs:
   build-and-test:
     name: Build and test
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
-
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_USER: akusiap
-          POSTGRES_PASSWORD: akusiap-ci
-          POSTGRES_DB: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U akusiap"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
+    timeout-minutes: 45
 
     env:
       DOTNET_NOLOGO: "true"
       DOTNET_CLI_TELEMETRY_OPTOUT: "true"
       NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
-      # Each test run creates and drops its own akusiap_test_<guid> databases on this server.
-      ConnectionStrings__Test: Host=localhost;Port=5432;Username=akusiap;Password=akusiap-ci;Database=postgres
       # Record a Playwright trace for every E2E test; they are uploaded only when the job fails.
       PLAYWRIGHT_TRACES_DIR: ${{ github.workspace }}/TestResults/playwright
 
@@ -54,6 +37,13 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
+
+      - name: Set up Node (Cloudflare tooling)
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: cloudflare/package-lock.json
 
       - name: Cache NuGet packages
         uses: actions/cache@v6
@@ -74,11 +64,26 @@ jobs:
           git diff --exit-code -- src/Akusiap.Web/wwwroot/css/app.css \
             || { echo "::error::wwwroot/css/app.css is stale. Run tools/tailwind.sh and commit the result."; exit 1; }
 
+      - name: Check the D1 migrations match the EF migrations
+        run: bash tools/d1-migrations.sh --check
+
+      - name: Install and type-check the Worker
+        working-directory: cloudflare
+        run: |
+          npm ci --no-audit --no-fund
+          npm run check
+
       - name: Install Playwright browsers
         run: bash tools/playwright-install.sh --with-deps
 
-      - name: Test (unit, integration, E2E)
+      - name: Test (unit, integration, E2E) on SQLite
         run: dotnet test --no-build --logger "trx" --results-directory TestResults
+
+      - name: Test (integration) on a local D1 through the gateway
+        run: bash tools/d1-test.sh --no-build --logger "trx;LogFileName=d1.trx" --results-directory TestResults/d1
+
+      - name: Build the container image
+        run: docker build --platform linux/amd64 -t latihansoal:ci .
 
       - name: Upload test results
         if: always()

@@ -15,7 +15,7 @@ namespace Akusiap.IntegrationTests.Sessions;
 /// subtest against its passing grade (TKP by option points), and every result shows a short analysis.
 /// </summary>
 [Collection(UsesDatabase.Name)]
-public sealed class SkdTryoutTests(PostgresFixture database)
+public sealed class SkdTryoutTests(DatabaseFixture database)
 {
     [Fact]
     public async Task A_tryout_takes_each_subtest_in_the_cat_order()

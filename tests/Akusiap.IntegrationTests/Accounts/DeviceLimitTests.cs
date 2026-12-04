@@ -11,7 +11,7 @@ namespace Akusiap.IntegrationTests.Accounts;
 
 /// <summary>PAY-13 (D-141): a subscription covers 1 device plus its extras; the newest sign-in pushes out the oldest.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class DeviceLimitTests(PostgresFixture database)
+public sealed class DeviceLimitTests(DatabaseFixture database)
 {
     private const string Password = "test-sandi-2026";
 

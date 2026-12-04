@@ -18,7 +18,7 @@ namespace Akusiap.IntegrationTests.Gamification;
 /// The test clock starts on Thursday 1 Oct 2026 (09:00 WIB), so "this week" starts Monday 28 Sep.
 /// </summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class LeaderboardManagementTests(PostgresFixture database)
+public sealed partial class LeaderboardManagementTests(DatabaseFixture database)
 {
     private static readonly DateOnly ThisWeek = new(2026, 9, 28);
 

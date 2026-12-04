@@ -14,7 +14,7 @@ namespace Akusiap.IntegrationTests.Sessions;
 
 /// <summary>SES-02: the setup page starts attempts within the exam's bounds and refuses everything else with a message.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class SessionSetupTests(PostgresFixture database)
+public sealed class SessionSetupTests(DatabaseFixture database)
 {
     [Fact]
     public async Task A_guest_starts_a_trial_and_gets_the_guest_cookie()

@@ -14,7 +14,7 @@ namespace Akusiap.IntegrationTests.Memorization;
 
 /// <summary>MEM-03: flashcard sets of 10 (due first), rated with SM-2, ending in a summary; only fully accessible questions.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class FlashcardTests(PostgresFixture database)
+public sealed partial class FlashcardTests(DatabaseFixture database)
 {
     [Fact]
     public async Task A_set_ends_after_10_cards_with_a_summary_and_due_cards_come_first()

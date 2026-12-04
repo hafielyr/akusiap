@@ -12,7 +12,7 @@ namespace Akusiap.IntegrationTests.Admin;
 
 /// <summary>USR-02: an admin creates an account; the user sets a password from the emailed link and signs in.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class CreateUserTests(PostgresFixture database)
+public sealed partial class CreateUserTests(DatabaseFixture database)
 {
     [Fact]
     public async Task The_new_user_sets_a_password_from_the_link_and_signs_in()

@@ -11,7 +11,7 @@ namespace Akusiap.IntegrationTests.Sharing;
 
 /// <summary>SHR-04: a shared result invites the guest to register; registering in that browser moves their attempts into the account.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class SharedResultInviteTests(PostgresFixture database)
+public sealed class SharedResultInviteTests(DatabaseFixture database)
 {
     [Fact]
     public async Task After_registration_the_attempt_appears_in_the_users_history()

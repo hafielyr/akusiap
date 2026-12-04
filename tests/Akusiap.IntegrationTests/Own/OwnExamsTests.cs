@@ -12,7 +12,7 @@ namespace Akusiap.IntegrationTests.Own;
 
 /// <summary>OWN-04: learners build exams from their own questions, within the allowance, and can practise them.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class OwnExamsTests(PostgresFixture database)
+public sealed class OwnExamsTests(DatabaseFixture database)
 {
     private const string CreateUrl = "/learn/ujian-saya/baru";
 

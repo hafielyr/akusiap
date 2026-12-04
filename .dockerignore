@@ -1,0 +1,21 @@
+# Only src/ and the build settings go into the image (Dockerfile).
+**/bin/
+**/obj/
+**/.dev-mail/
+**/App_Data/
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/node_modules/
+**/.wrangler/
+.git/
+.github/
+cloudflare/
+tests/
+tools/
+docs/
+anti-slop/
+Assets/
+TestResults/
+*.docx
+*.jpg

@@ -19,7 +19,7 @@ namespace Akusiap.IntegrationTests.Sessions;
 
 /// <summary>SES-01: starting an attempt for guests (trial) and users (full), with the rules and the stored order.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class StartAttemptTests(PostgresFixture database)
+public sealed class StartAttemptTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Guest_trial_attempt_contains_only_active_trial_questions()

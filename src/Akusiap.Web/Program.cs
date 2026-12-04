@@ -101,8 +101,8 @@ app.UseRequestLocalization();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseBackgroundJobs();
 
+app.MapJobTicks();
 app.MapHealthChecks("/health", new HealthCheckOptions { ResponseWriter = HealthResponseWriter.WriteAsync });
 app.MapStaticAssets();
 app.MapPost(Akusiap.Web.Payments.PaymentWebhook.Route, Akusiap.Web.Payments.PaymentWebhook.HandleAsync)

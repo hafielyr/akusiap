@@ -17,7 +17,7 @@ public sealed class AppFactory(string connectionString) : WebApplicationFactory<
 {
     public const string SupportWhatsAppNumber = "6281200000000";
 
-    public AppFactory(PostgresFixture database)
+    public AppFactory(DatabaseFixture database)
         : this((database ?? throw new ArgumentNullException(nameof(database))).ConnectionString)
     {
     }
@@ -30,6 +30,9 @@ public sealed class AppFactory(string connectionString) : WebApplicationFactory<
     {
         ArgumentNullException.ThrowIfNull(builder);
         builder.UseEnvironment("Development");
+        // Don't watch appsettings and user-secrets for changes: each watcher holds an inotify instance, and hundreds of
+        // test hosts exceed Linux's default limit of 128 per user.
+        builder.UseSetting("hostBuilder:reloadConfigOnChange", "false");
         builder.UseSetting("ConnectionStrings:Default", connectionString);
         builder.UseSetting("Support:WhatsAppNumber", SupportWhatsAppNumber);
         // The per-run database is already migrated, and tests seed what they need (seeder tests call DataSeeder).
@@ -46,7 +49,7 @@ public sealed class AppFactory(string connectionString) : WebApplicationFactory<
         builder.UseSetting("Seed:AdminPassword", string.Empty);
         // Email links use the test server address unless a test sets Site:BaseUrl.
         builder.UseSetting("Site:BaseUrl", string.Empty);
-        // No Hangfire server or schema in tests; jobs are run directly.
+        // No job clock or receipt queue in tests; jobs are run directly.
         builder.UseSetting("Jobs:Enabled", "false");
         // Google sign-in is off unless a test turns it on (a developer may have real keys in user-secrets).
         builder.UseSetting("Authentication:Google:ClientId", string.Empty);

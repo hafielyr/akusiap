@@ -10,7 +10,7 @@ namespace Akusiap.IntegrationTests.Infrastructure;
 
 /// <summary>F-05 sample: the app under test uses the per-run database, the test clock and the fake email sender.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class AppFactoryTests(PostgresFixture database)
+public sealed class AppFactoryTests(DatabaseFixture database)
 {
     [Fact]
     public async Task App_reads_data_saved_by_the_test_from_the_per_run_database()

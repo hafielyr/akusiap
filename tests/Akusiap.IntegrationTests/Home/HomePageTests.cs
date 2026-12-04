@@ -7,7 +7,7 @@ namespace Akusiap.IntegrationTests.Home;
 
 /// <summary>BRD-09: the landing page ships its meta description, link-preview tags and FAQ structured data.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class HomePageTests(PostgresFixture database)
+public sealed partial class HomePageTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Home_page_has_a_description_link_preview_tags_and_faq_data()

@@ -12,7 +12,7 @@ namespace Akusiap.IntegrationTests.Planning;
 
 /// <summary>PLN-03 (D-123): a card for an exam with a goal is due no later than the day before the exam.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class ExamDayCapTests(PostgresFixture database)
+public sealed class ExamDayCapTests(DatabaseFixture database)
 {
     [Fact]
     public async Task A_card_whose_interval_passes_the_exam_is_due_the_day_before_it()

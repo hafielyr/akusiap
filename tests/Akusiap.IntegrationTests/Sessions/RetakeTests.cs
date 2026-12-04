@@ -16,7 +16,7 @@ namespace Akusiap.IntegrationTests.Sessions;
 
 /// <summary>SES-09: "Ulangi yang salah" starts a WrongOnly attempt with exactly the wrong questions, within today's access.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class RetakeTests(PostgresFixture database)
+public sealed partial class RetakeTests(DatabaseFixture database)
 {
     [Fact]
     public async Task The_new_attempt_contains_exactly_the_wrong_questions()

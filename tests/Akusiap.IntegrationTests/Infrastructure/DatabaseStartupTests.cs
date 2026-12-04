@@ -6,7 +6,7 @@ using Akusiap.TestSupport.Web;
 namespace Akusiap.IntegrationTests.Infrastructure;
 
 [Collection(UsesDatabase.Name)]
-public sealed class DatabaseStartupTests(PostgresFixture database)
+public sealed class DatabaseStartupTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Health_reports_database_healthy_when_connection_string_is_set()
@@ -31,6 +31,6 @@ public sealed class DatabaseStartupTests(PostgresFixture database)
         var error = Assert.Throws<InvalidOperationException>(() => app.CreateClient());
 
         Assert.Contains("ConnectionStrings:Default", error.Message, StringComparison.Ordinal);
-        Assert.Contains("dotnet user-secrets set", error.Message, StringComparison.Ordinal);
+        Assert.Contains("ConnectionStrings__Default", error.Message, StringComparison.Ordinal);
     }
 }

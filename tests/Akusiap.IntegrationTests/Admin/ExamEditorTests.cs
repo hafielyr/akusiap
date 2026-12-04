@@ -12,7 +12,7 @@ namespace Akusiap.IntegrationTests.Admin;
 
 /// <summary>ADM-T3: exam create/edit/list for app exams, paid-exam rules and delete rules.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class ExamEditorTests(PostgresFixture database)
+public sealed class ExamEditorTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Admin_creates_a_paid_exam_and_it_starts_as_draft()

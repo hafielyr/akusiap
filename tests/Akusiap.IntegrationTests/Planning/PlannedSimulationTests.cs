@@ -12,7 +12,7 @@ namespace Akusiap.IntegrationTests.Planning;
 
 /// <summary>PLN-06 (D-127): the plan schedules a full Simulation every 7 days and on H-7 and H-3.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class PlannedSimulationTests(PostgresFixture database)
+public sealed class PlannedSimulationTests(DatabaseFixture database)
 {
     private const string TodayUrl = "/learn/hari-ini";
 

@@ -12,7 +12,7 @@ namespace Akusiap.IntegrationTests.Sessions;
 
 /// <summary>TRY-01: a Simulation on a CAT preset opens the full-screen tryout layout; Practice keeps the normal player.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed class CatTryoutTests(PostgresFixture database)
+public sealed class CatTryoutTests(DatabaseFixture database)
 {
     [Fact]
     public async Task A_simulation_on_a_cat_preset_opens_the_cat_screen_without_help()

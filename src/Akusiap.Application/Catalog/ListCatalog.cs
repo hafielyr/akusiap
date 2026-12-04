@@ -40,7 +40,8 @@ public sealed record CatalogPage(IReadOnlyList<CatalogItem> Items, int Page, int
 
 /// <summary>
 /// The public exam catalog (CAT-01, story G-01): Published app exams only, newest first, 20 per page. The page of cards
-/// is one query (plus a count); badges come from <see cref="IEntitlementService.DecideAsync"/> with the cached viewer.
+/// is one query, plus a count and one query for the page's topics (SQLite can't run a distinct, ordered list per row in
+/// the card query, CF-01); badges come from <see cref="IEntitlementService.DecideAsync"/> with the cached viewer.
 /// </summary>
 public sealed class ListCatalog(IAppDbContext db, IEntitlementService entitlements)
 {
@@ -88,15 +89,20 @@ public sealed class ListCatalog(IAppDbContext db, IEntitlementService entitlemen
                 e.ShareToken,
                 ActiveQuestionCount = e.Questions.Count(eq => eq.Question!.Status == QuestionStatus.Active),
                 HasTrial = e.Questions.Any(eq => eq.IsTrial && eq.Question!.Status == QuestionStatus.Active),
-                Topics = e.Questions
-                    .Where(eq => eq.Question!.Status == QuestionStatus.Active)
-                    .Select(eq => eq.Question!.Topic!.Name)
-                    .Distinct()
-                    .OrderBy(name => name)
-                    .ToList(),
             })
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
+
+        var examIds = rows.Select(r => r.Id).ToList();
+        var topicRows = await db.ExamQuestions
+            .Where(eq => examIds.Contains(eq.ExamId) && eq.Question!.Status == QuestionStatus.Active)
+            .Select(eq => new { eq.ExamId, Name = eq.Question!.Topic!.Name })
+            .Distinct()
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        var topics = topicRows
+            .GroupBy(t => t.ExamId)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)[.. g.Select(t => t.Name).Order(StringComparer.Ordinal)]);
 
         var items = new List<CatalogItem>(rows.Count);
         foreach (var row in rows)
@@ -112,7 +118,7 @@ public sealed class ListCatalog(IAppDbContext db, IEntitlementService entitlemen
                 row.PriceIdr,
                 row.AccessDays,
                 row.ActiveQuestionCount,
-                row.Topics,
+                topics.GetValueOrDefault(row.Id, []),
                 BadgeFor(row.IsFree, decision)));
         }
 

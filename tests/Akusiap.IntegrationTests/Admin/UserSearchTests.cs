@@ -13,7 +13,7 @@ namespace Akusiap.IntegrationTests.Admin;
 
 /// <summary>USR-01: the admin user list (search, combined filters, paging) and the user detail page.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class UserSearchTests(PostgresFixture database)
+public sealed partial class UserSearchTests(DatabaseFixture database)
 {
     [Fact]
     public async Task Search_matches_email_or_name_and_filters_combine()

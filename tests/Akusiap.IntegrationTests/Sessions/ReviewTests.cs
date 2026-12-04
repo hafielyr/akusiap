@@ -12,7 +12,7 @@ namespace Akusiap.IntegrationTests.Sessions;
 
 /// <summary>SES-08: the answer review keeps the attempt's option order, filters wrong/flagged and survives retired questions.</summary>
 [Collection(UsesDatabase.Name)]
-public sealed partial class ReviewTests(PostgresFixture database)
+public sealed partial class ReviewTests(DatabaseFixture database)
 {
     [Fact]
     public async Task The_review_uses_the_stored_option_order_and_retired_questions_still_render()
