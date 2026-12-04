@@ -1,20 +1,20 @@
 // Production: the Worker, the app container, and D1 / R2 / KV (CF-03, D-150). Setup and deploys: docs/deployment.md.
 //
 // Before the first deploy, create the resources in Asia-Pacific and paste their ids below (section 2 of the guide):
-//   npx wrangler d1 create latihansoal --location apac
+//   npx wrangler d1 create pilarpintar --location apac
 //   npx wrangler kv namespace create CACHE
-//   npx wrangler r2 bucket create latihansoal-storage --location apac
+//   npx wrangler r2 bucket create pilarpintar-storage --location apac
 // Secrets (never in this file): npx wrangler secret put <Name>, for example Doku__SecretKey. Every variable or secret
 // whose name contains "__" (an ASP.NET Core setting) is passed to the app.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "latihansoal",
+  "name": "pilarpintar",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "observability": { "enabled": true },
 
-  // Your domain, once it is on Cloudflare (Workers → custom domains); until then the app answers on workers.dev.
-  // "routes": [{ "pattern": "latihansoal.id", "custom_domain": true }, { "pattern": "www.latihansoal.id", "custom_domain": true }],
+  // The domain must be added to this Cloudflare account first (section 2 of the guide); the deploy fails until it is.
+  "routes": [{ "pattern": "pilarpintar.com", "custom_domain": true }, { "pattern": "www.pilarpintar.com", "custom_domain": true }],
 
   "containers": [
     {
@@ -38,13 +38,13 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "latihansoal",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_name": "pilarpintar",
+      "database_id": "2110db0f-194d-4f9a-b1c4-f0a20caf3c75",
       "migrations_dir": "migrations"
     }
   ],
-  "kv_namespaces": [{ "binding": "CACHE", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }],
-  "r2_buckets": [{ "binding": "STORAGE", "bucket_name": "latihansoal-storage" }],
+  "kv_namespaces": [{ "binding": "CACHE", "id": "0cb5508a496c4d6cb109222c6e75a96e" }],
+  "r2_buckets": [{ "binding": "STORAGE", "bucket_name": "pilarpintar-storage" }],
 
   // Background jobs: the app runs whatever is due in the last 5 minutes (Jobs__TickMinutes).
   "triggers": { "crons": ["*/5 * * * *"] },
@@ -53,9 +53,9 @@
   "vars": {
     "ASPNETCORE_ENVIRONMENT": "Production",
     "Database__MigrateOnStartup": "false",
-    "Site__BaseUrl": "https://latihansoal.id",
+    "Site__BaseUrl": "https://pilarpintar.com",
     "Features__Sharing": "true",
-    "Email__From": "LatihanSoal <no-reply@latihansoal.id>",
+    "Email__From": "Pilar Pintar <no-reply@pilarpintar.com>",
     "Email__Smtp__Host": "smtp-relay.brevo.com",
     "Email__Smtp__Port": "587",
     "Doku__Environment": "Production"

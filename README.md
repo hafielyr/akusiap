@@ -1,4 +1,4 @@
-# LatihanSoal: exam practice app (code name Akusiap)
+# Pilar Pintar: exam practice app (code name Akusiap)
 
 [![CI](https://github.com/hafielyr/akusiap/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hafielyr/akusiap/actions/workflows/ci.yml)
 
@@ -42,7 +42,7 @@ Emails in development: without SMTP settings, each email is written as an `.eml`
 dotnet user-secrets set "Email:Smtp:Host" "smtp-relay.brevo.com" --project src/Akusiap.Web
 dotnet user-secrets set "Email:Smtp:UserName" "<SMTP login>" --project src/Akusiap.Web
 dotnet user-secrets set "Email:Smtp:Password" "<SMTP key>" --project src/Akusiap.Web
-dotnet user-secrets set "Email:From" "LatihanSoal <a sender address verified with the relay>" --project src/Akusiap.Web
+dotnet user-secrets set "Email:From" "Pilar Pintar <a sender address verified with the relay>" --project src/Akusiap.Web
 ```
 
 Port 587 with STARTTLS is the default (`Email:Smtp:Port`, `Email:Smtp:EnableSsl`). A Gmail account with an app password also works (`smtp.gmail.com`). Remove `Email:Smtp:Host` to go back to `.eml` files. Tests always use an in-memory fake sender.

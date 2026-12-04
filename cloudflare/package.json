@@ -1,5 +1,5 @@
 {
-  "name": "latihansoal-cloudflare",
+  "name": "pilarpintar-cloudflare",
   "private": true,
   "description": "Cloudflare Worker that runs the app container and gives it D1, R2 and KV (CF-03).",
   "type": "module",

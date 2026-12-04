@@ -1,6 +1,6 @@
-# LatihanSoal: unique selling points
+# Pilar Pintar: unique selling points
 
-Possible reasons for a learner to choose LatihanSoal over general learning platforms such as Pahamify and Ruangguru, or over other CPNS/BUMN tryout apps. Each point says whether the app can already back it up.
+Possible reasons for a learner to choose Pilar Pintar over general learning platforms such as Pahamify and Ruangguru, or over other CPNS/BUMN tryout apps. Each point says whether the app can already back it up.
 
 > **Status key:** ✅ built (merged, or in PR #71 for the rebrand) · 🛠️ planned (card exists) · 💡 idea (no card yet)
 >
@@ -8,7 +8,7 @@ Possible reasons for a learner to choose LatihanSoal over general learning platf
 
 ## Positioning in one sentence
 
-**LatihanSoal is the phone-first practice app for Indonesia's selection exams (CPNS, BUMN, sekolah kedinasan and UKMPPD). Try before you pay, buy only the exam you need, and the app brings back the questions you got wrong until you know them.**
+**Pilar Pintar is the phone-first practice app for Indonesia's selection exams (CPNS, BUMN, sekolah kedinasan and UKMPPD). Try before you pay, buy only the exam you need, and the app brings back the questions you got wrong until you know them.**
 
 Who it's for: job seekers and graduates preparing for one specific selection exam, often on a mid-range Android phone with limited data. They want to pass one exam, not join a school-curriculum platform.
 
@@ -57,7 +57,7 @@ Where they appear: the home hero ("Belajar Cepat dan Efisien, / Di Mana Pun dan 
 
 ### 6. Make your own questions and share them with friends ✅
 - **What:** learners write their own questions and exams, practise them, and share a link. Friends can take the exam with just a name; no account is needed.
-- **Why it matters:** study groups, mentors and small tutoring groups (bimbel) can use LatihanSoal as a free channel, and every shared link brings new users.
+- **Why it matters:** study groups, mentors and small tutoring groups (bimbel) can use Pilar Pintar as a free channel, and every shared link brings new users.
 - **Proof today:**
   - own questions and exams (OWN-03/04);
   - share links with reset (SHR-01);

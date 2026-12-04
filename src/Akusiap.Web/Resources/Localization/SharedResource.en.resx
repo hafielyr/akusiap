@@ -28,7 +28,7 @@
   <data name="Account.Register.Submit" xml:space="preserve"><value>Sign up</value></data>
   <data name="Account.Register.HaveAccount" xml:space="preserve"><value>Already have an account?</value></data>
   <data name="Account.SignIn.Title" xml:space="preserve"><value>Sign in</value></data>
-  <data name="Account.SignIn.Heading" xml:space="preserve"><value>Sign in to LatihanSoal</value></data>
+  <data name="Account.SignIn.Heading" xml:space="preserve"><value>Sign in to Pilar Pintar</value></data>
   <data name="Account.SignIn.Submit" xml:space="preserve"><value>Sign in</value></data>
   <data name="Account.SignIn.RememberMe" xml:space="preserve"><value>Remember me</value></data>
   <data name="Account.SignIn.NoAccount" xml:space="preserve"><value>No account yet?</value></data>
@@ -393,11 +393,11 @@
   <data name="Learn.Access.Link" xml:space="preserve"><value>See your exam access and subscriptions</value></data>
   <data name="Email.Greeting" xml:space="preserve"><value>Hi {0},</value></data>
   <data name="Email.LinkFallback" xml:space="preserve"><value>If the button doesn't work, copy this link into your browser:</value></data>
-  <data name="Email.Confirm.Subject" xml:space="preserve"><value>Confirm your LatihanSoal email</value></data>
-  <data name="Email.Confirm.Intro" xml:space="preserve"><value>Thanks for signing up to LatihanSoal. Confirm your email address with the button below.</value></data>
+  <data name="Email.Confirm.Subject" xml:space="preserve"><value>Confirm your Pilar Pintar email</value></data>
+  <data name="Email.Confirm.Intro" xml:space="preserve"><value>Thanks for signing up to Pilar Pintar. Confirm your email address with the button below.</value></data>
   <data name="Email.Confirm.Action" xml:space="preserve"><value>Confirm email</value></data>
   <data name="Email.Confirm.Note" xml:space="preserve"><value>If you didn't sign up, you can ignore this email.</value></data>
-  <data name="Email.Reset.Subject" xml:space="preserve"><value>Reset your LatihanSoal password</value></data>
+  <data name="Email.Reset.Subject" xml:space="preserve"><value>Reset your Pilar Pintar password</value></data>
   <data name="Email.Reset.Intro" xml:space="preserve"><value>We received a request to reset your account password.</value></data>
   <data name="Email.Reset.Action" xml:space="preserve"><value>Reset password</value></data>
   <data name="Email.Reset.Note" xml:space="preserve"><value>This link works for 24 hours. If you didn't ask for it, ignore this email; your password stays the same.</value></data>
@@ -612,8 +612,8 @@
   <data name="Admin.Users.CreatedNoEmail" xml:space="preserve"><value>Account created, but the email couldn't be sent. Send it again from this page.</value></data>
   <data name="Admin.Users.SendInvite" xml:space="preserve"><value>Send set-password link</value></data>
   <data name="Admin.Users.InviteSent" xml:space="preserve"><value>The set-password link has been sent.</value></data>
-  <data name="Email.Invite.Subject" xml:space="preserve"><value>Your LatihanSoal account is ready</value></data>
-  <data name="Email.Invite.Intro" xml:space="preserve"><value>A LatihanSoal admin created an account for you. Set a password to sign in.</value></data>
+  <data name="Email.Invite.Subject" xml:space="preserve"><value>Your Pilar Pintar account is ready</value></data>
+  <data name="Email.Invite.Intro" xml:space="preserve"><value>A Pilar Pintar admin created an account for you. Set a password to sign in.</value></data>
   <data name="Email.Invite.Action" xml:space="preserve"><value>Set password</value></data>
   <data name="Email.Invite.Note" xml:space="preserve"><value>This link works for 24 hours. If it expires, ask for a new one on the Forgot password page.</value></data>
   <data name="Admin.Users.Deactivate" xml:space="preserve"><value>Deactivate account</value></data>
@@ -670,7 +670,7 @@
   <data name="Session.Player.Correct" xml:space="preserve"><value>Correct!</value></data>
   <data name="Session.Player.Incorrect" xml:space="preserve"><value>Not quite. The correct answer is marked green.</value></data>
   <data name="Session.Player.KeyFact" xml:space="preserve"><value>Key fact</value></data>
-  <data name="Receipt.Subject" xml:space="preserve"><value>LatihanSoal receipt {0}</value></data>
+  <data name="Receipt.Subject" xml:space="preserve"><value>Pilar Pintar receipt {0}</value></data>
   <data name="Receipt.Intro" xml:space="preserve"><value>Thank you, we have received your payment.</value></data>
   <data name="Receipt.Order" xml:space="preserve"><value>Order number</value></data>
   <data name="Receipt.Item" xml:space="preserve"><value>Purchase</value></data>
@@ -1197,11 +1197,11 @@
   <data name="Home.Example.Options" xml:space="preserve"><value>Answer options</value></data>
   <data name="Home.Example.Correct" xml:space="preserve"><value>Correct. The gap grows by 2 each step: 4, 6, 8, 10, 12.</value></data>
   <data name="Home.Example.Caption" xml:space="preserve"><value>Example flashcard</value></data>
-  <data name="Home.Benefits.Title" xml:space="preserve"><value>Why LatihanSoal</value></data>
+  <data name="Home.Benefits.Title" xml:space="preserve"><value>Why Pilar Pintar</value></data>
   <data name="Home.Benefit.Try.Title" xml:space="preserve"><value>Try before you pay</value></data>
   <data name="Home.Benefit.Try.Text" xml:space="preserve"><value>Every paid exam has 30 trial questions with explanations and key facts, so you can judge the questions before you sign up.</value></data>
-  <data name="Home.More.Title" xml:space="preserve"><value>Also in LatihanSoal</value></data>
-  <data name="Home.Tagline.Label" xml:space="preserve"><value>The LatihanSoal principle</value></data>
+  <data name="Home.More.Title" xml:space="preserve"><value>Also in Pilar Pintar</value></data>
+  <data name="Home.Tagline.Label" xml:space="preserve"><value>The Pilar Pintar principle</value></data>
   <data name="Home.Tagline.Line1" xml:space="preserve"><value>Practising consistently</value></data>
   <data name="Home.Tagline.Line2" xml:space="preserve"><value>is the pillar of success</value></data>
   <data name="Home.Step.Label" xml:space="preserve"><value>Step {0}</value></data>
@@ -1219,7 +1219,7 @@
   <data name="Home.Faq.Access.Q" xml:space="preserve"><value>How long does my access last?</value></data>
   <data name="Home.Faq.Access.A" xml:space="preserve"><value>Each exam has its own access period, shown on the exam page before you pay. A subscription opens every exam in the catalog for the whole period.</value></data>
   <data name="Home.Faq.Official.Q" xml:space="preserve"><value>Is this an official BKN or government app?</value></data>
-  <data name="Home.Faq.Official.A" xml:space="preserve"><value>No. LatihanSoal is an independent practice app and is not affiliated with BKN, BUMN, the service schools or the UKMPPD organisers.</value></data>
+  <data name="Home.Faq.Official.A" xml:space="preserve"><value>No. Pilar Pintar is an independent practice app and is not affiliated with BKN, BUMN, the service schools or the UKMPPD organisers.</value></data>
   <data name="Home.Faq.Signal.Q" xml:space="preserve"><value>Does it work on a weak signal?</value></data>
   <data name="Home.Faq.Signal.A" xml:space="preserve"><value>Yes. The pages are light, and each answer is saved when you pick it, so a short drop in signal does not wipe your progress.</value></data>
   <data name="Home.Faq.WrongKey.Q" xml:space="preserve"><value>What if an answer key is wrong?</value></data>
@@ -1259,7 +1259,7 @@
   <data name="Home.Benefit.Daily.Title" xml:space="preserve"><value>A little, every day</value></data>
   <data name="Home.Benefit.Daily.Text" xml:space="preserve"><value>The daily drill has 10 questions: due cards first, then new ones. Your streak records every day you practise, so the habit holds.</value></data>
   <data name="Home.Benefit.Goal.Title" xml:space="preserve"><value>Set your exam goal</value></data>
-  <data name="Home.Benefit.Goal.Text" xml:space="preserve"><value>Once you sign up, enter your exam date and LatihanSoal counts down the days, so you always know how many are left to practise.</value></data>
+  <data name="Home.Benefit.Goal.Text" xml:space="preserve"><value>Once you sign up, enter your exam date and Pilar Pintar counts down the days, so you always know how many are left to practise.</value></data>
   <data name="Home.Feature.Pay" xml:space="preserve"><value>Pay per exam</value></data>
   <data name="Home.Feature.Pay.Text" xml:space="preserve"><value>Buy one exam for its access period, or subscribe to all of them. Pay by QRIS or virtual account.</value></data>
   <data name="Home.Feature.Light" xml:space="preserve"><value>Light on your phone</value></data>
@@ -1465,6 +1465,6 @@
   <data name="Analysis.Step.UnlockHint" xml:space="preserve"><value>You have done all {0} free trial questions.</value></data>
   <data name="Analysis.Step.UnlockGo" xml:space="preserve"><value>See options</value></data>
   <data name="Analysis.Step.SetGoal" xml:space="preserve"><value>Set your exam date</value></data>
-  <data name="Analysis.Step.SetGoalHint" xml:space="preserve"><value>LatihanSoal spreads the questions over the days up to the exam.</value></data>
+  <data name="Analysis.Step.SetGoalHint" xml:space="preserve"><value>Pilar Pintar spreads the questions over the days up to the exam.</value></data>
   <data name="Analysis.Step.SetGoalGo" xml:space="preserve"><value>Set goal</value></data>
 </root>

@@ -32,6 +32,22 @@ public sealed partial class HomePageTests(DatabaseFixture database)
     }
 
     [Fact]
+    public async Task Pages_carry_the_pilar_pintar_brand_and_instagram_link()
+    {
+        // BRD-13 (D-152): no user-visible LatihanSoal remains.
+        await using var app = new AppFactory(database);
+        using var client = app.CreateClient();
+
+        var html = await client.GetStringAsync(new Uri("/harga", UriKind.Relative));
+
+        Assert.Contains("<meta property=\"og:site_name\" content=\"Pilar Pintar\"", html, StringComparison.Ordinal);
+        Assert.Contains("Pilar Pintar</title>", html, StringComparison.Ordinal);
+        Assert.Contains("pilarpintar.com", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"https://www.instagram.com/pilarpintar/\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("LatihanSoal", html, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task Other_pages_fall_back_to_the_site_description()
     {
         await using var app = new AppFactory(database);

@@ -28,7 +28,7 @@
   <data name="Account.Register.Submit" xml:space="preserve"><value>Daftar</value></data>
   <data name="Account.Register.HaveAccount" xml:space="preserve"><value>Sudah punya akun?</value></data>
   <data name="Account.SignIn.Title" xml:space="preserve"><value>Masuk</value></data>
-  <data name="Account.SignIn.Heading" xml:space="preserve"><value>Masuk ke LatihanSoal</value></data>
+  <data name="Account.SignIn.Heading" xml:space="preserve"><value>Masuk ke Pilar Pintar</value></data>
   <data name="Account.SignIn.Submit" xml:space="preserve"><value>Masuk</value></data>
   <data name="Account.SignIn.RememberMe" xml:space="preserve"><value>Ingat saya</value></data>
   <data name="Account.SignIn.NoAccount" xml:space="preserve"><value>Belum punya akun?</value></data>
@@ -393,11 +393,11 @@
   <data name="Learn.Access.Link" xml:space="preserve"><value>Lihat akses ujian dan langganan Anda</value></data>
   <data name="Email.Greeting" xml:space="preserve"><value>Halo {0},</value></data>
   <data name="Email.LinkFallback" xml:space="preserve"><value>Jika tombol tidak berfungsi, salin tautan ini ke browser:</value></data>
-  <data name="Email.Confirm.Subject" xml:space="preserve"><value>Konfirmasi email LatihanSoal Anda</value></data>
-  <data name="Email.Confirm.Intro" xml:space="preserve"><value>Terima kasih sudah mendaftar di LatihanSoal. Konfirmasi alamat email Anda dengan tombol di bawah.</value></data>
+  <data name="Email.Confirm.Subject" xml:space="preserve"><value>Konfirmasi email Pilar Pintar Anda</value></data>
+  <data name="Email.Confirm.Intro" xml:space="preserve"><value>Terima kasih sudah mendaftar di Pilar Pintar. Konfirmasi alamat email Anda dengan tombol di bawah.</value></data>
   <data name="Email.Confirm.Action" xml:space="preserve"><value>Konfirmasi email</value></data>
   <data name="Email.Confirm.Note" xml:space="preserve"><value>Jika Anda tidak mendaftar, abaikan email ini.</value></data>
-  <data name="Email.Reset.Subject" xml:space="preserve"><value>Atur ulang kata sandi LatihanSoal</value></data>
+  <data name="Email.Reset.Subject" xml:space="preserve"><value>Atur ulang kata sandi Pilar Pintar</value></data>
   <data name="Email.Reset.Intro" xml:space="preserve"><value>Kami menerima permintaan untuk mengatur ulang kata sandi akun Anda.</value></data>
   <data name="Email.Reset.Action" xml:space="preserve"><value>Atur ulang kata sandi</value></data>
   <data name="Email.Reset.Note" xml:space="preserve"><value>Tautan ini berlaku 24 jam. Jika Anda tidak memintanya, abaikan email ini; kata sandi Anda tidak berubah.</value></data>
@@ -612,8 +612,8 @@
   <data name="Admin.Users.CreatedNoEmail" xml:space="preserve"><value>Akun dibuat, tetapi email belum bisa dikirim. Kirim ulang dari halaman ini.</value></data>
   <data name="Admin.Users.SendInvite" xml:space="preserve"><value>Kirim tautan buat kata sandi</value></data>
   <data name="Admin.Users.InviteSent" xml:space="preserve"><value>Tautan untuk membuat kata sandi sudah dikirim.</value></data>
-  <data name="Email.Invite.Subject" xml:space="preserve"><value>Akun LatihanSoal Anda sudah dibuat</value></data>
-  <data name="Email.Invite.Intro" xml:space="preserve"><value>Admin LatihanSoal membuatkan akun untuk Anda. Buat kata sandi untuk mulai masuk.</value></data>
+  <data name="Email.Invite.Subject" xml:space="preserve"><value>Akun Pilar Pintar Anda sudah dibuat</value></data>
+  <data name="Email.Invite.Intro" xml:space="preserve"><value>Admin Pilar Pintar membuatkan akun untuk Anda. Buat kata sandi untuk mulai masuk.</value></data>
   <data name="Email.Invite.Action" xml:space="preserve"><value>Buat kata sandi</value></data>
   <data name="Email.Invite.Note" xml:space="preserve"><value>Tautan ini berlaku 24 jam. Jika kedaluwarsa, minta tautan baru lewat halaman Lupa kata sandi.</value></data>
   <data name="Admin.Users.Deactivate" xml:space="preserve"><value>Nonaktifkan akun</value></data>
@@ -670,7 +670,7 @@
   <data name="Session.Player.Correct" xml:space="preserve"><value>Benar!</value></data>
   <data name="Session.Player.Incorrect" xml:space="preserve"><value>Belum tepat. Jawaban yang benar ditandai hijau.</value></data>
   <data name="Session.Player.KeyFact" xml:space="preserve"><value>Fakta kunci</value></data>
-  <data name="Receipt.Subject" xml:space="preserve"><value>Bukti pembayaran LatihanSoal {0}</value></data>
+  <data name="Receipt.Subject" xml:space="preserve"><value>Bukti pembayaran Pilar Pintar {0}</value></data>
   <data name="Receipt.Intro" xml:space="preserve"><value>Terima kasih, pembayaran Anda sudah kami terima.</value></data>
   <data name="Receipt.Order" xml:space="preserve"><value>Nomor pesanan</value></data>
   <data name="Receipt.Item" xml:space="preserve"><value>Pembelian</value></data>
@@ -1197,11 +1197,11 @@
   <data name="Home.Example.Options" xml:space="preserve"><value>Pilihan jawaban</value></data>
   <data name="Home.Example.Correct" xml:space="preserve"><value>Benar. Selisihnya naik 2 setiap langkah: 4, 6, 8, 10, 12.</value></data>
   <data name="Home.Example.Caption" xml:space="preserve"><value>Contoh tampilan kartu hafalan</value></data>
-  <data name="Home.Benefits.Title" xml:space="preserve"><value>Kenapa LatihanSoal</value></data>
+  <data name="Home.Benefits.Title" xml:space="preserve"><value>Kenapa Pilar Pintar</value></data>
   <data name="Home.Benefit.Try.Title" xml:space="preserve"><value>Coba sebelum bayar</value></data>
   <data name="Home.Benefit.Try.Text" xml:space="preserve"><value>Setiap ujian berbayar punya 30 soal coba, lengkap dengan pembahasan dan fakta kunci. Nilai mutu soalnya dulu sebelum daftar.</value></data>
-  <data name="Home.More.Title" xml:space="preserve"><value>Juga ada di LatihanSoal</value></data>
-  <data name="Home.Tagline.Label" xml:space="preserve"><value>Prinsip LatihanSoal</value></data>
+  <data name="Home.More.Title" xml:space="preserve"><value>Juga ada di Pilar Pintar</value></data>
+  <data name="Home.Tagline.Label" xml:space="preserve"><value>Prinsip Pilar Pintar</value></data>
   <data name="Home.Tagline.Line1" xml:space="preserve"><value>Berlatih secara konsisten</value></data>
   <data name="Home.Tagline.Line2" xml:space="preserve"><value>adalah pilar kesuksesan</value></data>
   <data name="Home.Step.Label" xml:space="preserve"><value>Langkah {0}</value></data>
@@ -1219,7 +1219,7 @@
   <data name="Home.Faq.Access.Q" xml:space="preserve"><value>Berapa lama akses saya?</value></data>
   <data name="Home.Faq.Access.A" xml:space="preserve"><value>Setiap ujian punya masa akses sendiri, tertulis di halaman ujian sebelum Anda membayar. Langganan membuka semua ujian di katalog selama masa langganan.</value></data>
   <data name="Home.Faq.Official.Q" xml:space="preserve"><value>Apakah ini aplikasi resmi BKN atau pemerintah?</value></data>
-  <data name="Home.Faq.Official.A" xml:space="preserve"><value>Bukan. LatihanSoal adalah aplikasi latihan mandiri dan tidak berafiliasi dengan BKN, BUMN, sekolah kedinasan, atau penyelenggara UKMPPD.</value></data>
+  <data name="Home.Faq.Official.A" xml:space="preserve"><value>Bukan. Pilar Pintar adalah aplikasi latihan mandiri dan tidak berafiliasi dengan BKN, BUMN, sekolah kedinasan, atau penyelenggara UKMPPD.</value></data>
   <data name="Home.Faq.Signal.Q" xml:space="preserve"><value>Bisa dipakai dengan sinyal lemah?</value></data>
   <data name="Home.Faq.Signal.A" xml:space="preserve"><value>Bisa. Halamannya ringan, dan jawaban tersimpan setiap kali Anda memilih, jadi sinyal yang putus sebentar tidak menghapus progres.</value></data>
   <data name="Home.Faq.WrongKey.Q" xml:space="preserve"><value>Bagaimana kalau kunci jawabannya salah?</value></data>
@@ -1259,7 +1259,7 @@
   <data name="Home.Benefit.Daily.Title" xml:space="preserve"><value>Sedikit, tapi setiap hari</value></data>
   <data name="Home.Benefit.Daily.Text" xml:space="preserve"><value>Latihan harian berisi 10 soal: kartu yang jatuh tempo dulu, lalu soal baru. Streak mencatat setiap hari Anda berlatih, supaya kebiasaan itu terjaga.</value></data>
   <data name="Home.Benefit.Goal.Title" xml:space="preserve"><value>Pasang target ujian</value></data>
-  <data name="Home.Benefit.Goal.Text" xml:space="preserve"><value>Setelah daftar, masukkan tanggal ujian Anda dan LatihanSoal menghitung mundur harinya. Anda selalu tahu berapa hari tersisa untuk berlatih.</value></data>
+  <data name="Home.Benefit.Goal.Text" xml:space="preserve"><value>Setelah daftar, masukkan tanggal ujian Anda dan Pilar Pintar menghitung mundur harinya. Anda selalu tahu berapa hari tersisa untuk berlatih.</value></data>
   <data name="Home.Feature.Pay" xml:space="preserve"><value>Bayar per ujian</value></data>
   <data name="Home.Feature.Pay.Text" xml:space="preserve"><value>Beli satu ujian sesuai masa aksesnya, atau berlangganan semua ujian. Lewat QRIS atau virtual account.</value></data>
   <data name="Home.Feature.Light" xml:space="preserve"><value>Ringan di HP</value></data>
@@ -1465,6 +1465,6 @@
   <data name="Analysis.Step.UnlockHint" xml:space="preserve"><value>Semua {0} soal coba gratis sudah Anda kerjakan.</value></data>
   <data name="Analysis.Step.UnlockGo" xml:space="preserve"><value>Lihat pilihan</value></data>
   <data name="Analysis.Step.SetGoal" xml:space="preserve"><value>Pasang tanggal ujian</value></data>
-  <data name="Analysis.Step.SetGoalHint" xml:space="preserve"><value>LatihanSoal membagi soal per hari sampai hari ujian.</value></data>
+  <data name="Analysis.Step.SetGoalHint" xml:space="preserve"><value>Pilar Pintar membagi soal per hari sampai hari ujian.</value></data>
   <data name="Analysis.Step.SetGoalGo" xml:space="preserve"><value>Pasang target</value></data>
 </root>
