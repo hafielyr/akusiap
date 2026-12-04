@@ -1,4 +1,4 @@
-// The LatihanSoal Worker (CF-03, D-150). Every request goes to one container running the ASP.NET Core app, managed by
+// The Pilar Pintar Worker (CF-03, D-150). Every request goes to one container running the ASP.NET Core app, managed by
 // the AppContainer Durable Object. The container reaches D1, R2 and KV through the gateways in ./gateways.ts: its
 // requests to http://d1.internal/, http://r2.internal/ and http://kv.internal/ are routed to them, so it needs no
 // Cloudflare credentials. The Worker's cron runs the app's background jobs.

@@ -157,7 +157,7 @@ string Tone(double d) => d < 0.3 ? "l" : d < 0.64 ? "m" : "d";
 string F(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
 var svg = new StringBuilder();
 var width = Cols * CellW; var height = Rows * CellH;
-svg.Append($"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {F(width)} {F(height)}\" xml:space=\"preserve\" role=\"img\" aria-label=\"LatihanSoal temple of five pillars in ASCII art\">");
+svg.Append($"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {F(width)} {F(height)}\" xml:space=\"preserve\" role=\"img\" aria-label=\"Pilar Pintar temple of five pillars in ASCII art\">");
 svg.Append("<style>text{font:700 9px ui-monospace,Menlo,Consolas,'Courier New',monospace;white-space:pre}.l{fill:#6fa3f5}.m{fill:#2a6fe6}.d{fill:#0f3d8a}.t{fill:#ffb020}</style>");
 for (var r = 0; r < Rows; r++)
 {

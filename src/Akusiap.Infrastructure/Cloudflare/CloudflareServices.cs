@@ -18,7 +18,7 @@ public static class CloudflareServices
     public const string StorageGatewayKey = "Storage:Gateway";
 
     /// <summary>The data-protection application name: keys made by one deploy must open cookies made by the last.</summary>
-    public const string ApplicationName = "latihansoal";
+    public const string ApplicationName = "pilarpintar";
 
     public static IServiceCollection AddCloudflareServices(this IServiceCollection services, IConfiguration configuration)
     {
