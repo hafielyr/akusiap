@@ -39,11 +39,11 @@
     {
       "binding": "DB",
       "database_name": "pilarpintar",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "2110db0f-194d-4f9a-b1c4-f0a20caf3c75",
       "migrations_dir": "migrations"
     }
   ],
-  "kv_namespaces": [{ "binding": "CACHE", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }],
+  "kv_namespaces": [{ "binding": "CACHE", "id": "0cb5508a496c4d6cb109222c6e75a96e" }],
   "r2_buckets": [{ "binding": "STORAGE", "bucket_name": "pilarpintar-storage" }],
 
   // Background jobs: the app runs whatever is due in the last 5 minutes (Jobs__TickMinutes).
