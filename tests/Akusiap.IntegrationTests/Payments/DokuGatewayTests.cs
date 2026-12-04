@@ -20,7 +20,7 @@ public sealed class DokuGatewayTests
     {
         ClientId = "BRN-0000-1234567890123",
         SecretKey = "SK-test-secret",
-        ReturnUrl = "https://latihansoal.test/bayar/{0}",
+        ReturnUrl = "https://pilarpintar.test/bayar/{0}",
     };
 
     private readonly TestClock _clock = new();
@@ -89,7 +89,7 @@ public sealed class DokuGatewayTests
         var payment = body.RootElement.GetProperty("payment");
         Assert.Equal([type], payment.GetProperty("payment_method_types").EnumerateArray().Select(t => t.GetString()));
         Assert.Equal(30, payment.GetProperty("payment_due_date").GetInt32());
-        Assert.Equal("https://latihansoal.test/bayar/LSI-20261023-AB12", body.RootElement.GetProperty("order").GetProperty("callback_url").GetString());
+        Assert.Equal("https://pilarpintar.test/bayar/LSI-20261023-AB12", body.RootElement.GetProperty("order").GetProperty("callback_url").GetString());
     }
 
     [Fact]

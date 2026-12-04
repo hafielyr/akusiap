@@ -2,17 +2,17 @@
 // deployed. The ids are placeholders: wrangler dev keeps local data under --persist-to.
 {
   "$schema": "../node_modules/wrangler/config-schema.json",
-  "name": "latihansoal-gateway-test",
+  "name": "pilarpintar-gateway-test",
   "main": "gateway-entry.ts",
   "compatibility_date": "2026-12-01",
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "latihansoal-test",
+      "database_name": "pilarpintar-test",
       "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "../migrations"
     }
   ],
   "kv_namespaces": [{ "binding": "CACHE", "id": "00000000000000000000000000000000" }],
-  "r2_buckets": [{ "binding": "STORAGE", "bucket_name": "latihansoal-test" }]
+  "r2_buckets": [{ "binding": "STORAGE", "bucket_name": "pilarpintar-test" }]
 }
