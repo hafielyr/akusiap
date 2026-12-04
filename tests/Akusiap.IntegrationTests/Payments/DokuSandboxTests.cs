@@ -28,7 +28,7 @@ public sealed class DokuSandboxTests
         var options = configuration.GetSection(DokuOptions.SectionName).Get<DokuOptions>() ?? new DokuOptions();
         Assert.True(options.IsConfigured, "Set Doku:ClientId and Doku:SecretKey (sandbox) first.");
         Assert.False(options.IsProduction, "The sandbox test never runs with Doku:Environment=Production.");
-        options.ReturnUrl = "https://latihansoal.test/bayar/{0}";
+        options.ReturnUrl = "https://pilarpintar.test/bayar/{0}";
         var clock = new TestClock { UtcNow = DateTime.UtcNow };
         using var http = new HttpClient { BaseAddress = new Uri(DokuOptions.SandboxUrl) };
         var gateway = new DokuGateway(http, Microsoft.Extensions.Options.Options.Create(options), clock, NullLogger<DokuGateway>.Instance);

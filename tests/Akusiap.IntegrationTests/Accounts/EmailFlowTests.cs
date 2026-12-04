@@ -28,7 +28,7 @@ public sealed partial class EmailFlowTests(DatabaseFixture database)
 
         Assert.Equal(HttpStatusCode.Redirect, registered.StatusCode);
         var message = Assert.Single(app.Email.To(email));
-        Assert.Equal("Konfirmasi email LatihanSoal Anda", message.Subject);
+        Assert.Equal("Konfirmasi email Pilar Pintar Anda", message.Subject);
         Assert.Contains("Halo Rina,", message.TextBody, StringComparison.Ordinal);
         Assert.False(await ConfirmedAsync(email));
 
@@ -121,7 +121,7 @@ public sealed partial class EmailFlowTests(DatabaseFixture database)
         var sentHtml = WebUtility.HtmlDecode(await sent.Content.ReadAsStringAsync());
         sent.Dispose();
         var message = Assert.Single(app.Email.To(user.Email!));
-        Assert.Equal("Atur ulang kata sandi LatihanSoal", message.Subject);
+        Assert.Equal("Atur ulang kata sandi Pilar Pintar", message.Subject);
         Assert.Contains("Jika email itu terdaftar", sentHtml, StringComparison.Ordinal);
 
         var link = LinkIn(message);

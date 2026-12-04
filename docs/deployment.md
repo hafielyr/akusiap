@@ -4,14 +4,13 @@ Production runs entirely on Cloudflare's Workers Paid plan (D-145): a Worker run
 Cloudflare Container, with **D1** as the database, **KV** as the cache and **R2** for storage. This guide covers the
 one-time setup, deploys, schema changes, rollback and backups. The design is in D-146 to D-151.
 
-> **Status (2026-12-04):** built and tested locally and in CI (CF-01 to CF-03); not yet deployed. The names below use
-> the current brand, LatihanSoal, and the placeholder domain `latihansoal.id`; the rebrand to Pilar Pintar (BRD-13)
-> replaces them.
+> **Status (2026-12-04):** built and tested locally and in CI (CF-01 to CF-03); not yet deployed. Names use the
+> Pilar Pintar brand and the domain `pilarpintar.com` (BRD-13, D-152).
 
 ## 1. How it runs
 
 ```
-Visitor ──HTTPS──▶ Cloudflare ──▶ Worker "latihansoal"            cloudflare/src/index.ts
+Visitor ──HTTPS──▶ Cloudflare ──▶ Worker "pilarpintar"            cloudflare/src/index.ts
                                    │  /internal/* answers 404
                                    ▼
                          Durable Object AppContainer (one)       starts the container, forwards requests
@@ -20,7 +19,7 @@ Visitor ──HTTPS──▶ Cloudflare ──▶ Worker "latihansoal"          
                          Container: ASP.NET Core app (:8080)     Dockerfile
                            │ http://d1.internal  http://kv.internal  http://r2.internal
                            ▼ (the Worker intercepts these; the container holds no Cloudflare credentials)
-          D1 "latihansoal"            KV "CACHE"                    R2 "latihansoal-storage"
+          D1 "pilarpintar"            KV "CACHE"                    R2 "pilarpintar-storage"
           the database                import previews (D-151)       sign-in keys (D-151)
 
 Cron */5 ──▶ Worker ──▶ AppContainer.tick() ──▶ POST /internal/jobs/tick (a key only the Worker knows, D-147)
@@ -40,7 +39,8 @@ stay within the included amounts at launch. `standard-1` (1/2 vCPU, 4 GiB) costs
 
 ## 2. One-time setup
 
-You need a Cloudflare account on **Workers Paid**, your domain added to Cloudflare, and Node 20 or later.
+You need a Cloudflare account on **Workers Paid**, `pilarpintar.com` added to it (Add a domain, then point the
+registrar's nameservers to the two Cloudflare gives you), and Node 20 or later.
 Docker is needed only to deploy from your own machine; the GitHub **Deploy** workflow builds the image itself.
 
 1. **Sign in with wrangler.**
@@ -51,13 +51,15 @@ Docker is needed only to deploy from your own machine; the GitHub **Deploy** wor
    ```
 2. **Create the resources in Asia-Pacific** (D1 can't move after it is created):
    ```
-   npx wrangler d1 create latihansoal --location apac
+   npx wrangler d1 create pilarpintar --location apac
    npx wrangler kv namespace create CACHE
-   npx wrangler r2 bucket create latihansoal-storage --location apac
+   npx wrangler r2 bucket create pilarpintar-storage --location apac
    ```
    Paste the D1 `database_id` and the KV `id` into `cloudflare/wrangler.jsonc` (replace `REPLACE_WITH_…`) and commit.
-3. **Settings that aren't secret**: edit `vars` in `cloudflare/wrangler.jsonc` (`Site__BaseUrl`, `Email__From`, the
-   SMTP host) and uncomment `routes` with your domain.
+3. **Settings that aren't secret** are in `vars` in `cloudflare/wrangler.jsonc`: `Site__BaseUrl` is
+   `https://pilarpintar.com` and `Email__From` is `Pilar Pintar <no-reply@pilarpintar.com>`; set the SMTP host for
+   your provider. `routes` serve `pilarpintar.com` and `www.pilarpintar.com`, so the deploy fails until the domain is
+   on the account.
 4. **Create the schema**:
    ```
    npx wrangler d1 migrations apply DB --remote
@@ -112,11 +114,13 @@ Other optional settings work as before, as variables or secrets: `Features__Shar
 
 **From your machine**: `cd cloudflare && npx wrangler d1 migrations apply DB --remote && npx wrangler deploy`.
 
-**Cloudflare Workers Builds** (the dashboard's Git integration): the `latihansoal` Worker is already connected to this
-repository, and its check shows on pull requests. Pick one deploy path, or both will deploy every merge:
-- either disconnect it (Workers → latihansoal → Settings → Builds) and deploy with the GitHub workflow above;
-- or keep it and set the root directory to `cloudflare`, the build command to `npm ci`, and the deploy command to
-  `npx wrangler d1 migrations apply DB --remote && npx wrangler deploy`, so migrations run first. It deploys every
+**Cloudflare Workers Builds** (the dashboard's Git integration): a Worker named `latihansoal` is already connected to
+this repository, and its check shows on pull requests. The Worker is now named `pilarpintar` (BRD-13), so that build
+fails until it changes. Pick one deploy path, or both will deploy every merge:
+- either disconnect it (Workers → latihansoal → Settings → Builds), deploy with the GitHub workflow above, and delete
+  the old `latihansoal` Worker if nothing else uses it;
+- or connect the repository to the `pilarpintar` Worker instead and set the root directory to `cloudflare`, the build
+  command to `npm ci`, and the deploy command to `npx wrangler d1 migrations apply DB --remote && npx wrangler deploy`, so migrations run first. It deploys every
   push to `main` with no approval step, and it must be able to build the container image.
 
 The Worker goes live first, then the container: the old one gets SIGTERM and may take up to 15 minutes to stop.
@@ -139,15 +143,15 @@ in chunks.
   previous version, but redeploying is the reliable way to get the previous container image too.
 - **Database**: D1 Time Travel can restore any minute of the last 30 days:
   ```
-  npx wrangler d1 time-travel info latihansoal
-  npx wrangler d1 time-travel restore latihansoal --timestamp=<ISO time or unix seconds>
+  npx wrangler d1 time-travel info pilarpintar
+  npx wrangler d1 time-travel restore pilarpintar --timestamp=<ISO time or unix seconds>
   ```
-  A restore overwrites the database in place. For a copy to keep: `npx wrangler d1 export latihansoal --remote --output backup.sql`.
+  A restore overwrites the database in place. For a copy to keep: `npx wrangler d1 export pilarpintar --remote --output backup.sql`.
 - **Sign-in keys**: never delete `data-protection/` in the R2 bucket; that signs everyone out and breaks reset links.
 
 ## 7. Operating
 
-- **Logs**: `npx wrangler tail` for the Worker; the container's console output is under Workers → latihansoal →
+- **Logs**: `npx wrangler tail` for the Worker; the container's console output is under Workers → pilarpintar →
   Containers in the dashboard.
 - **Jobs**: each tick's result is in the Worker log ("Jobs ran …"). A failing job is logged and the others still run.
 - **Health**: `/health` checks D1 with a real query.

@@ -83,7 +83,7 @@ jobs:
         run: bash tools/d1-test.sh --no-build --logger "trx;LogFileName=d1.trx" --results-directory TestResults/d1
 
       - name: Build the container image
-        run: docker build --platform linux/amd64 -t latihansoal:ci .
+        run: docker build --platform linux/amd64 -t pilarpintar:ci .
 
       - name: Upload test results
         if: always()
